@@ -679,6 +679,41 @@ export const bugHunterAPI = {
     }),
 
   getMyStats: () => request('/api/bug-hunter/stats/me'),
+
+  // Phase 2 — 1v1 Bug Duel
+  duelList: () => request('/api/bug-hunter/duel/matches'),
+  duelGet: (matchId) => request(`/api/bug-hunter/duel/matches/${matchId}`),
+  duelChallenge: ({ opponentId, difficulty = 'Easy', category = 'Any', language = 'python', durationSeconds = 300 }) =>
+    request('/api/bug-hunter/duel/challenge', {
+      method: 'POST',
+      body: JSON.stringify({
+        opponent_id: opponentId,
+        difficulty,
+        category,
+        language,
+        duration_seconds: durationSeconds,
+      }),
+    }),
+  duelAccept: (matchId) => request(`/api/bug-hunter/duel/matches/${matchId}/accept`, { method: 'POST' }),
+  duelDecline: (matchId) => request(`/api/bug-hunter/duel/matches/${matchId}/decline`, { method: 'POST' }),
+  duelForfeit: (matchId) => request(`/api/bug-hunter/duel/matches/${matchId}/forfeit`, { method: 'POST' }),
+  duelJoinQueue: ({ difficulty = 'Any', category = 'Any', language = 'python' } = {}) =>
+    request('/api/bug-hunter/duel/queue', {
+      method: 'POST',
+      body: JSON.stringify({ difficulty, category, language }),
+    }),
+  duelLeaveQueue: () => request('/api/bug-hunter/duel/queue', { method: 'DELETE' }),
+  duelRunSamples: (matchId, { language, code }) =>
+    request(`/api/bug-hunter/duel/matches/${matchId}/run`, {
+      method: 'POST',
+      body: JSON.stringify({ language, code }),
+    }),
+  duelRequestHint: (matchId) => request(`/api/bug-hunter/duel/matches/${matchId}/hint`, { method: 'POST' }),
+  duelSubmitFix: (matchId, { language, code }) =>
+    request(`/api/bug-hunter/duel/matches/${matchId}/submit`, {
+      method: 'POST',
+      body: JSON.stringify({ language, code }),
+    }),
 };
 
 export { ApiError };

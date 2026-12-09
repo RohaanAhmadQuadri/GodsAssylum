@@ -135,7 +135,7 @@ def test_bug_hunter_solo_hunt_end_to_end(bh_env):
     meta = client.get("/api/bug-hunter/meta").json()
     modes = {m["id"]: m["available"] for m in meta["modes"]}
     assert modes["solo"] is True
-    assert modes["duel"] is False
+    assert modes["duel"] is True
     assert modes["blitz"] is False
     assert modes["boss"] is False
 

@@ -472,7 +472,10 @@ export default function ArenaPage() {
           onReturnToArena={() => setMode('duel')}
         />
       ) : mode === 'bug_hunter' ? (
-        <BugHunterArena />
+        <BugHunterArena
+          members={members}
+          onReturnToArena={() => setMode('duel')}
+        />
       ) : mode === 'practice' ? (
         /* ── Solo Unranked Practice ── */
         <div className="arena-practice-layout">

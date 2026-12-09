@@ -118,6 +118,10 @@ class BugHunterUserStats(Base):
     )
     total_attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     solo_completed: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    duel_matches: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    duel_wins: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    duel_losses: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    duel_draws: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     total_submissions: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     accepted_submissions: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     total_score: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
@@ -125,3 +129,95 @@ class BugHunterUserStats(Base):
     avg_completion_seconds: Mapped[float | None] = mapped_column(Float, nullable=True)
     favourite_language: Mapped[str | None] = mapped_column(String(24), nullable=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_now)
+
+
+class BugHunterDuelQueue(Base):
+    """Matchmaking queue entry for 1v1 Bug Duel."""
+
+    __tablename__ = "bug_hunter_duel_queue"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"), unique=True, nullable=False, index=True
+    )
+    difficulty: Mapped[str] = mapped_column(String(24), nullable=False, default="Any")
+    category: Mapped[str] = mapped_column(String(64), nullable=False, default="Any")
+    language: Mapped[str] = mapped_column(String(24), nullable=False, default="python")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_now, index=True)
+
+
+class BugHunterDuelMatch(Base):
+    """Real-time 1v1 Bug Duel match between two approved members."""
+
+    __tablename__ = "bug_hunter_duel_matches"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    challenge_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("bug_hunter_challenges.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    player_1_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    player_2_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    difficulty: Mapped[str] = mapped_column(String(24), nullable=False, default="Easy")
+    category: Mapped[str] = mapped_column(String(64), nullable=False, default="Any")
+    language: Mapped[str] = mapped_column(String(24), nullable=False, default="python")
+    status: Mapped[str] = mapped_column(
+        Enum("pending", "active", "completed", "declined", "cancelled", name="bug_hunter_duel_status"),
+        nullable=False,
+        default="pending",
+        index=True,
+    )
+    duration_seconds: Mapped[int] = mapped_column(Integer, nullable=False, default=300)
+    player_1_hints: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    player_2_hints: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    player_1_score: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    player_2_score: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    winner_id: Mapped[str | None] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    is_draw: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    win_reason: Mapped[str | None] = mapped_column(String(160), nullable=True)
+
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_now, index=True)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    challenge: Mapped["BugHunterChallenge"] = relationship("BugHunterChallenge", lazy="joined")
+    player_1: Mapped["User"] = relationship("User", foreign_keys=[player_1_id], lazy="joined")  # noqa: F821
+    player_2: Mapped["User"] = relationship("User", foreign_keys=[player_2_id], lazy="joined")  # noqa: F821
+    submissions: Mapped[list["BugHunterDuelSubmission"]] = relationship(
+        "BugHunterDuelSubmission", back_populates="match", cascade="all, delete-orphan"
+    )
+
+    def has_player(self, user_id: str) -> bool:
+        return user_id == self.player_1_id or user_id == self.player_2_id
+
+
+class BugHunterDuelSubmission(Base):
+    """Run Code or Submit Fix record within a 1v1 Bug Duel match."""
+
+    __tablename__ = "bug_hunter_duel_submissions"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    match_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("bug_hunter_duel_matches.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    user_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    language: Mapped[str] = mapped_column(String(24), nullable=False)
+    code: Mapped[str] = mapped_column(Text, nullable=False)
+    is_submit: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    verdict: Mapped[str] = mapped_column(String(40), nullable=False)
+    passed_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    total_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    runtime_ms: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    memory_kb: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    error_output: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_now, index=True)
+
+    match: Mapped["BugHunterDuelMatch"] = relationship("BugHunterDuelMatch", back_populates="submissions")

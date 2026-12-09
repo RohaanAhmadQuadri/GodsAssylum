@@ -480,6 +480,10 @@ def get_user_stats_and_history(db: DBSession, user: User) -> dict[str, Any]:
         "stats": {
             "total_attempts": stats.total_attempts,
             "solo_completed": stats.solo_completed,
+            "duel_matches": stats.duel_matches,
+            "duel_wins": stats.duel_wins,
+            "duel_losses": stats.duel_losses,
+            "duel_draws": stats.duel_draws,
             "total_submissions": stats.total_submissions,
             "accepted_submissions": stats.accepted_submissions,
             "accuracy": accuracy,

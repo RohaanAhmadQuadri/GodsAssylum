@@ -18,3 +18,17 @@ class BugHunterStartSoloRequest(BaseModel):
 class BugHunterCodeRequest(BaseModel):
     language: BHLanguage
     code: str = Field(..., min_length=1, max_length=30000)
+
+
+class BugDuelChallengeRequest(BaseModel):
+    opponent_id: str = Field(..., min_length=1, max_length=36)
+    difficulty: BHDifficulty = "Easy"
+    category: str = Field(default="Any", max_length=64)
+    language: BHLanguage = "python"
+    duration_seconds: int = Field(default=300, ge=120, le=1800)
+
+
+class BugDuelQueueRequest(BaseModel):
+    difficulty: BHDifficulty = "Any"
+    category: str = Field(default="Any", max_length=64)
+    language: BHLanguage = "python"
