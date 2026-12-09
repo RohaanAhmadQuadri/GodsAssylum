@@ -28,6 +28,7 @@ import Avatar from '../components/Avatar';
 import LoadingSpinner from '../components/LoadingSpinner';
 import ArenaGameBoard, { ARENA_GAMES, getGameLabel } from '../components/arena/ArenaGameBoard';
 import CodeBattleArena from '../components/arena/CodeBattleArena';
+import CodeGolfArena from '../components/arena/CodeGolfArena';
 import '../styles/arena.css';
 
 const WIN_LINES = [
@@ -101,13 +102,21 @@ export default function ArenaPage() {
   const requestedMatchId = searchParams.get('match');
   const requestedMode = searchParams.get('mode');
   const requestedCodeMatchId = searchParams.get('cb');
+  const requestedGolfMatchId = searchParams.get('cg');
 
   const [mode, setMode] = useState(
-    requestedMode === 'code_battle' || requestedMode === 'practice' ? requestedMode : 'duel'
-  ); // 'duel' | 'practice' | 'code_battle'
+    requestedMode === 'code_battle' || requestedMode === 'code_golf' || requestedMode === 'practice'
+      ? requestedMode
+      : 'duel'
+  ); // 'duel' | 'practice' | 'code_battle' | 'code_golf'
 
   useEffect(() => {
-    if (requestedMode === 'code_battle' || requestedMode === 'practice' || requestedMode === 'duel') {
+    if (
+      requestedMode === 'code_battle' ||
+      requestedMode === 'code_golf' ||
+      requestedMode === 'practice' ||
+      requestedMode === 'duel'
+    ) {
       setMode(requestedMode);
     }
   }, [requestedMode]);
@@ -427,6 +436,13 @@ export default function ArenaPage() {
           >
             <Code2 size={15} /> Code Battle
           </button>
+          <button
+            type="button"
+            className={`arena-mode-btn ${mode === 'code_golf' ? 'active' : ''}`}
+            onClick={() => setMode('code_golf')}
+          >
+            <Sparkles size={15} /> Code Golf
+          </button>
         </div>
       </div>
 
@@ -435,6 +451,12 @@ export default function ArenaPage() {
           members={members}
           connectionState={connectionState}
           initialMatchId={requestedCodeMatchId}
+        />
+      ) : mode === 'code_golf' ? (
+        <CodeGolfArena
+          members={members}
+          initialMatchId={requestedGolfMatchId}
+          onReturnToArena={() => setMode('duel')}
         />
       ) : mode === 'practice' ? (
         /* ── Solo Unranked Practice ── */

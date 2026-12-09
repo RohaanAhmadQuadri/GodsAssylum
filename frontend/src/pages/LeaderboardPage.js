@@ -6,10 +6,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Trophy, Clock, Crown, Award, Swords } from 'lucide-react';
+import { Trophy, Clock, Crown, Award, Swords, Code2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { leaderboardAPI } from '../services/api';
+import { leaderboardAPI, codeGolfAPI } from '../services/api';
 import Avatar from '../components/Avatar';
 import LoadingSpinner from '../components/LoadingSpinner';
 import '../styles/leaderboard.css';
@@ -36,10 +36,11 @@ export default function LeaderboardPage() {
   const { error: showError } = useToast();
   const navigate = useNavigate();
 
-  const [section, setSection] = useState('gaming'); // 'gaming' | 'activity'
+  const [section, setSection] = useState('gaming'); // 'gaming' | 'code_golf' | 'activity'
   const [period, setPeriod] = useState('all'); // 'all' | 'weekly' | 'monthly'
   const [gameType, setGameType] = useState('all');
   const [gamingRows, setGamingRows] = useState([]);
+  const [golfRows, setGolfRows] = useState([]);
   const [activityRows, setActivityRows] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -49,6 +50,18 @@ export default function LeaderboardPage() {
       if (section === 'gaming') {
         const res = await leaderboardAPI.getGaming(period, gameType);
         setGamingRows(res?.rankings || []);
+      } else if (section === 'code_golf') {
+        const res = await codeGolfAPI.getLeaderboard();
+        const mapped = (res?.rankings || []).map((r) => ({
+          ...r,
+          user: {
+            id: r.user_id,
+            username: r.username,
+            display_name: r.display_name,
+            avatar_url: r.avatar_url,
+          },
+        }));
+        setGolfRows(mapped);
       } else {
         const res = await leaderboardAPI.getActivity();
         setActivityRows(res?.rankings || []);
@@ -64,7 +77,8 @@ export default function LeaderboardPage() {
     loadLeaderboard();
   }, [loadLeaderboard]);
 
-  const activeRows = section === 'gaming' ? gamingRows : activityRows;
+  const activeRows =
+    section === 'gaming' ? gamingRows : section === 'code_golf' ? golfRows : activityRows;
   const topThree = activeRows.slice(0, 3);
 
   return (
@@ -93,6 +107,13 @@ export default function LeaderboardPage() {
             onClick={() => setSection('gaming')}
           >
             <Swords size={15} /> Gaming Rankings
+          </button>
+          <button
+            type="button"
+            className={`arena-mode-btn ${section === 'code_golf' ? 'active' : ''}`}
+            onClick={() => setSection('code_golf')}
+          >
+            <Code2 size={15} /> Code Golf
           </button>
           <button
             type="button"
@@ -177,6 +198,17 @@ export default function LeaderboardPage() {
                         {row.wins}W / {row.losses}L · {row.win_rate}% WR
                       </span>
                     </div>
+                  ) : section === 'code_golf' ? (
+                    <div className="lb-podium-stats">
+                      <span className="lb-podium-pts">
+                        {row.shortest_accepted_chars !== null
+                          ? `${row.shortest_accepted_chars} chars`
+                          : `${row.wins} wins`}
+                      </span>
+                      <span className="lb-podium-sub">
+                        {row.wins}W / {row.losses}L · {row.win_rate}% WR
+                      </span>
+                    </div>
                   ) : (
                     <div className="lb-podium-stats">
                       <span className="lb-podium-pts">{row.formatted_time}</span>
@@ -203,6 +235,17 @@ export default function LeaderboardPage() {
                       <th>Win %</th>
                       {gameType === 'code_battle' && <th>Coding Rating</th>}
                       <th>Points</th>
+                    </tr>
+                  ) : section === 'code_golf' ? (
+                    <tr>
+                      <th>Rank</th>
+                      <th>Member</th>
+                      <th>Matches</th>
+                      <th>Wins</th>
+                      <th>Losses</th>
+                      <th>Win %</th>
+                      <th>Shortest Code</th>
+                      <th>Avg Length</th>
                     </tr>
                   ) : (
                     <tr>
@@ -241,6 +284,21 @@ export default function LeaderboardPage() {
                             <td className="lb-loss">{row.losses}</td>
                             <td>{row.win_rate}%</td>
                             <td className="lb-pts">{row.points}</td>
+                          </>
+                        ) : section === 'code_golf' ? (
+                          <>
+                            <td>{row.total_matches}</td>
+                            <td className="lb-win">{row.wins}</td>
+                            <td className="lb-loss">{row.losses}</td>
+                            <td>{row.win_rate}%</td>
+                            <td className="lb-pts">
+                              {row.shortest_accepted_chars !== null
+                                ? `${row.shortest_accepted_chars} chars`
+                                : '—'}
+                            </td>
+                            <td>
+                              {row.avg_code_length !== null ? `${row.avg_code_length} chars` : '—'}
+                            </td>
                           </>
                         ) : (
                           <td className="lb-pts">{row.formatted_time}</td>

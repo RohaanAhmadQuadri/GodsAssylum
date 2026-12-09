@@ -18,3 +18,8 @@ from app.models.code_battle import (  # noqa: F401
     CodeProblem,
     CodeSubmission,
 )
+from app.models.code_golf import (  # noqa: F401
+    CodeGolfMatch,
+    CodeGolfProblem,
+    CodeGolfSubmission,
+)

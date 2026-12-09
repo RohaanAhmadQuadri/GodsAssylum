@@ -578,5 +578,69 @@ export const codeBattleAPI = {
     request(`/api/code-battle/profile/${encodeURIComponent(username)}`),
 };
 
+// ===========================================================================
+// Code Golf API
+// ===========================================================================
+export const codeGolfAPI = {
+  getMeta: () => request('/api/code-golf/meta'),
+
+  listProblems: (difficulty = 'Any', topic = 'Any') => {
+    const q = new URLSearchParams({ difficulty, topic });
+    return request(`/api/code-golf/problems?${q.toString()}`);
+  },
+
+  listMatches: () => request('/api/code-golf/matches'),
+
+  getMatch: (matchId) => request(`/api/code-golf/matches/${matchId}`),
+
+  challenge: ({ opponentId, difficulty = 'Easy', topic = 'Any', durationSeconds = 300 }) =>
+    request('/api/code-golf/challenge', {
+      method: 'POST',
+      body: JSON.stringify({
+        opponent_id: opponentId,
+        difficulty,
+        topic,
+        duration_seconds: durationSeconds,
+      }),
+    }),
+
+  accept: (matchId) =>
+    request(`/api/code-golf/matches/${matchId}/accept`, {
+      method: 'POST',
+    }),
+
+  decline: (matchId) =>
+    request(`/api/code-golf/matches/${matchId}/decline`, {
+      method: 'POST',
+    }),
+
+  forfeit: (matchId) =>
+    request(`/api/code-golf/matches/${matchId}/forfeit`, {
+      method: 'POST',
+    }),
+
+  startSolo: ({ difficulty = 'Any', topic = 'Any', problemId = null } = {}) =>
+    request('/api/code-golf/solo', {
+      method: 'POST',
+      body: JSON.stringify({
+        difficulty,
+        topic,
+        problem_id: problemId,
+      }),
+    }),
+
+  submit: (matchId, { language, code }) =>
+    request(`/api/code-golf/matches/${matchId}/submit`, {
+      method: 'POST',
+      body: JSON.stringify({ language, code }),
+    }),
+
+  getMyStats: () => request('/api/code-golf/stats/me'),
+
+  getUserStats: (userId) => request(`/api/code-golf/stats/${userId}`),
+
+  getLeaderboard: () => request('/api/code-golf/leaderboard'),
+};
+
 export { ApiError };
 export default request;

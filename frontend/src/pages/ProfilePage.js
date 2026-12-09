@@ -26,7 +26,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { usersAPI, chatAPI, arenaAPI, galleryAPI, codeBattleAPI } from '../services/api';
+import { usersAPI, chatAPI, arenaAPI, galleryAPI, codeBattleAPI, codeGolfAPI } from '../services/api';
 import Avatar from '../components/Avatar';
 import LoadingSpinner from '../components/LoadingSpinner';
 import GalleryLightbox from '../components/gallery/GalleryLightbox';
@@ -61,6 +61,7 @@ export default function ProfilePage() {
   const [loadingPhotos, setLoadingPhotos] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(-1);
   const [codeStats, setCodeStats] = useState(null);
+  const [golfStats, setGolfStats] = useState(null);
   const [lcInput, setLcInput] = useState('');
   const [savingLc, setSavingLc] = useState(false);
 
@@ -107,6 +108,21 @@ export default function ProfilePage() {
       active = false;
     };
   }, [isOwnProfile, currentUser?.username, username]);
+
+  useEffect(() => {
+    const targetId = isOwnProfile ? currentUser?.id : profileData?.id;
+    if (!targetId) return undefined;
+    let active = true;
+    codeGolfAPI
+      .getUserStats(targetId)
+      .then((res) => {
+        if (active) setGolfStats(res);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isOwnProfile, currentUser?.id, profileData?.id]);
 
   useEffect(() => {
     const targetUsername = isOwnProfile ? currentUser?.username : username;
@@ -629,6 +645,49 @@ export default function ProfilePage() {
                       </button>
                     </form>
                   )}
+                </div>
+              )}
+
+              {golfStats && (
+                <div className="card" style={{ marginBottom: 'var(--space-6)' }}>
+                  <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
+                    <h3 className="card-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <Zap size={18} style={{ color: 'var(--accent-violet, #8b5cf6)' }} />
+                      Code Golf Statistics
+                    </h3>
+                    <span className="badge badge-purple">
+                      Favourite: {golfStats.favourite_language || '—'}
+                    </span>
+                  </div>
+
+                  <div className="profile-stats-grid" style={{ marginTop: 'var(--space-3)' }}>
+                    <div className="profile-stat-card">
+                      <div className="profile-stat-value">{golfStats.total_matches}</div>
+                      <div className="profile-stat-label">
+                        Matches ({golfStats.wins}W / {golfStats.losses}L / {golfStats.draws}D)
+                      </div>
+                    </div>
+                    <div className="profile-stat-card">
+                      <div className="profile-stat-value">{golfStats.win_rate}%</div>
+                      <div className="profile-stat-label">Golf Win Rate</div>
+                    </div>
+                    <div className="profile-stat-card">
+                      <div className="profile-stat-value" style={{ color: '#a78bfa' }}>
+                        {golfStats.shortest_accepted_chars !== null
+                          ? `${golfStats.shortest_accepted_chars} ch`
+                          : '—'}
+                      </div>
+                      <div className="profile-stat-label">Shortest Accepted</div>
+                    </div>
+                    <div className="profile-stat-card">
+                      <div className="profile-stat-value">
+                        {golfStats.avg_code_length !== null
+                          ? `${golfStats.avg_code_length} ch`
+                          : '—'}
+                      </div>
+                      <div className="profile-stat-label">Average Code Length</div>
+                    </div>
+                  </div>
                 </div>
               )}
 
