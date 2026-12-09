@@ -8,6 +8,8 @@ from app.games.bug_hunter_data import BH_CATEGORIES
 from app.models.bug_hunter import BugHunterDuelQueue
 from app.models.user import User
 from app.schemas.bug_hunter import (
+    BugBlitzStartRequest,
+    BugBossStartRequest,
     BugDuelChallengeRequest,
     BugDuelQueueRequest,
     BugHunterCodeRequest,
@@ -16,7 +18,7 @@ from app.schemas.bug_hunter import (
 from app.security.csrf import verify_csrf
 from app.security.rate_limiter import RATE_GENERAL_WRITE, limiter
 from app.security.session import get_current_user
-from app.services import bug_hunter_duel_service, bug_hunter_service
+from app.services import bug_hunter_duel_service, bug_hunter_phase3_service, bug_hunter_service
 
 router = APIRouter(prefix="/api/bug-hunter", tags=["bug_hunter"])
 
@@ -41,8 +43,8 @@ async def get_bug_hunter_meta(
         "modes": [
             {"id": "solo", "label": "Solo Hunt", "available": True},
             {"id": "duel", "label": "1v1 Bug Duel", "available": True},
-            {"id": "blitz", "label": "Bug Blitz", "available": False, "coming_in": "Phase 3"},
-            {"id": "boss", "label": "Boss Hunt", "available": False, "coming_in": "Phase 3"},
+            {"id": "blitz", "label": "Bug Blitz", "available": True},
+            {"id": "boss", "label": "Boss Hunt", "available": True},
         ],
     }
 
@@ -271,6 +273,186 @@ async def submit_duel_fix(
     db: DBSession = Depends(get_db),
 ):
     return await bug_hunter_duel_service.submit_duel_fix(
+        db=db,
+        match_id=match_id,
+        user=current_user,
+        language=data.language,
+        code=data.code,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Phase 3 — Bug Blitz Endpoints
+# ---------------------------------------------------------------------------
+@router.get("/blitz")
+async def list_my_blitz(
+    current_user: User = Depends(get_current_user),
+    db: DBSession = Depends(get_db),
+):
+    return bug_hunter_phase3_service.list_user_blitz_sessions(db, current_user)
+
+
+@router.post("/blitz/start", status_code=status.HTTP_201_CREATED)
+@limiter.limit(RATE_GENERAL_WRITE)
+async def start_blitz(
+    request: Request,
+    data: BugBlitzStartRequest,
+    _csrf: None = Depends(verify_csrf),
+    current_user: User = Depends(get_current_user),
+    db: DBSession = Depends(get_db),
+):
+    return await bug_hunter_phase3_service.start_blitz_session(
+        db=db,
+        user=current_user,
+        language=data.language,
+        opponent_id=data.opponent_id,
+        duration_seconds=data.duration_seconds,
+    )
+
+
+@router.get("/blitz/{session_id}")
+async def get_blitz(
+    session_id: str,
+    current_user: User = Depends(get_current_user),
+    db: DBSession = Depends(get_db),
+):
+    sess = bug_hunter_phase3_service._get_authorized_blitz(db, session_id, current_user)
+    sess = await bug_hunter_phase3_service.check_blitz_timeout(db, sess)
+    return bug_hunter_phase3_service.serialize_blitz_session(db, sess, current_user.id)
+
+
+@router.post("/blitz/{session_id}/accept")
+async def accept_blitz(
+    session_id: str,
+    _csrf: None = Depends(verify_csrf),
+    current_user: User = Depends(get_current_user),
+    db: DBSession = Depends(get_db),
+):
+    return await bug_hunter_phase3_service.accept_blitz_session(db, session_id, current_user)
+
+
+@router.post("/blitz/{session_id}/submit")
+@limiter.limit(RATE_GENERAL_WRITE)
+async def submit_blitz_round(
+    request: Request,
+    session_id: str,
+    data: BugHunterCodeRequest,
+    _csrf: None = Depends(verify_csrf),
+    current_user: User = Depends(get_current_user),
+    db: DBSession = Depends(get_db),
+):
+    return await bug_hunter_phase3_service.submit_blitz_round(
+        db=db,
+        session_id=session_id,
+        user=current_user,
+        language=data.language,
+        code=data.code,
+    )
+
+
+@router.post("/blitz/{session_id}/finish")
+async def finish_blitz(
+    session_id: str,
+    _csrf: None = Depends(verify_csrf),
+    current_user: User = Depends(get_current_user),
+    db: DBSession = Depends(get_db),
+):
+    sess = bug_hunter_phase3_service._get_authorized_blitz(db, session_id, current_user)
+    sess = await bug_hunter_phase3_service.finalize_blitz(db, sess)
+    return bug_hunter_phase3_service.serialize_blitz_session(db, sess, current_user.id)
+
+
+# ---------------------------------------------------------------------------
+# Phase 3 — Boss Hunt Endpoints
+# ---------------------------------------------------------------------------
+@router.get("/boss")
+async def list_my_boss(
+    current_user: User = Depends(get_current_user),
+    db: DBSession = Depends(get_db),
+):
+    return bug_hunter_phase3_service.list_user_boss_matches(db, current_user)
+
+
+@router.post("/boss/start", status_code=status.HTTP_201_CREATED)
+@limiter.limit(RATE_GENERAL_WRITE)
+async def start_boss(
+    request: Request,
+    data: BugBossStartRequest,
+    _csrf: None = Depends(verify_csrf),
+    current_user: User = Depends(get_current_user),
+    db: DBSession = Depends(get_db),
+):
+    return await bug_hunter_phase3_service.start_boss_hunt(
+        db=db,
+        user=current_user,
+        language=data.language,
+        difficulty=data.difficulty,
+        opponent_id=data.opponent_id,
+        duration_seconds=data.duration_seconds,
+    )
+
+
+@router.get("/boss/{match_id}")
+async def get_boss(
+    match_id: str,
+    current_user: User = Depends(get_current_user),
+    db: DBSession = Depends(get_db),
+):
+    match = bug_hunter_phase3_service._get_authorized_boss(db, match_id, current_user)
+    match = await bug_hunter_phase3_service.finalize_boss_timeout(db, match)
+    return bug_hunter_phase3_service.serialize_boss_match(db, match, current_user.id)
+
+
+@router.post("/boss/{match_id}/accept")
+async def accept_boss(
+    match_id: str,
+    _csrf: None = Depends(verify_csrf),
+    current_user: User = Depends(get_current_user),
+    db: DBSession = Depends(get_db),
+):
+    return await bug_hunter_phase3_service.accept_boss_hunt(db, match_id, current_user)
+
+
+@router.post("/boss/{match_id}/run")
+@limiter.limit(RATE_GENERAL_WRITE)
+async def run_boss(
+    request: Request,
+    match_id: str,
+    data: BugHunterCodeRequest,
+    _csrf: None = Depends(verify_csrf),
+    current_user: User = Depends(get_current_user),
+    db: DBSession = Depends(get_db),
+):
+    return bug_hunter_phase3_service.run_boss_samples(
+        db=db,
+        match_id=match_id,
+        user=current_user,
+        language=data.language,
+        code=data.code,
+    )
+
+
+@router.post("/boss/{match_id}/hint")
+async def hint_boss(
+    match_id: str,
+    _csrf: None = Depends(verify_csrf),
+    current_user: User = Depends(get_current_user),
+    db: DBSession = Depends(get_db),
+):
+    return bug_hunter_phase3_service.request_boss_hint(db, match_id, current_user)
+
+
+@router.post("/boss/{match_id}/submit")
+@limiter.limit(RATE_GENERAL_WRITE)
+async def submit_boss(
+    request: Request,
+    match_id: str,
+    data: BugHunterCodeRequest,
+    _csrf: None = Depends(verify_csrf),
+    current_user: User = Depends(get_current_user),
+    db: DBSession = Depends(get_db),
+):
+    return await bug_hunter_phase3_service.submit_boss_fix(
         db=db,
         match_id=match_id,
         user=current_user,

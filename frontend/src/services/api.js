@@ -714,6 +714,51 @@ export const bugHunterAPI = {
       method: 'POST',
       body: JSON.stringify({ language, code }),
     }),
+
+  // Phase 3 — Bug Blitz & Boss Hunt
+  blitzList: () => request('/api/bug-hunter/blitz'),
+  blitzStart: ({ language = 'python', opponentId = null, durationSeconds = 240 } = {}) =>
+    request('/api/bug-hunter/blitz/start', {
+      method: 'POST',
+      body: JSON.stringify({
+        language,
+        opponent_id: opponentId,
+        duration_seconds: durationSeconds,
+      }),
+    }),
+  blitzGet: (sessionId) => request(`/api/bug-hunter/blitz/${sessionId}`),
+  blitzAccept: (sessionId) => request(`/api/bug-hunter/blitz/${sessionId}/accept`, { method: 'POST' }),
+  blitzSubmit: (sessionId, { language, code }) =>
+    request(`/api/bug-hunter/blitz/${sessionId}/submit`, {
+      method: 'POST',
+      body: JSON.stringify({ language, code }),
+    }),
+  blitzFinish: (sessionId) => request(`/api/bug-hunter/blitz/${sessionId}/finish`, { method: 'POST' }),
+
+  bossList: () => request('/api/bug-hunter/boss'),
+  bossStart: ({ language = 'python', difficulty = 'Any', opponentId = null, durationSeconds = 600 } = {}) =>
+    request('/api/bug-hunter/boss/start', {
+      method: 'POST',
+      body: JSON.stringify({
+        language,
+        difficulty,
+        opponent_id: opponentId,
+        duration_seconds: durationSeconds,
+      }),
+    }),
+  bossGet: (matchId) => request(`/api/bug-hunter/boss/${matchId}`),
+  bossAccept: (matchId) => request(`/api/bug-hunter/boss/${matchId}/accept`, { method: 'POST' }),
+  bossRun: (matchId, { language, code }) =>
+    request(`/api/bug-hunter/boss/${matchId}/run`, {
+      method: 'POST',
+      body: JSON.stringify({ language, code }),
+    }),
+  bossHint: (matchId) => request(`/api/bug-hunter/boss/${matchId}/hint`, { method: 'POST' }),
+  bossSubmit: (matchId, { language, code }) =>
+    request(`/api/bug-hunter/boss/${matchId}/submit`, {
+      method: 'POST',
+      body: JSON.stringify({ language, code }),
+    }),
 };
 
 export { ApiError };

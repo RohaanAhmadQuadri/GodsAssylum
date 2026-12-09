@@ -25,6 +25,8 @@ from app.models.code_golf import (  # noqa: F401
 )
 from app.models.bug_hunter import (  # noqa: F401
     BugHunterAttempt,
+    BugHunterBlitzSession,
+    BugHunterBossMatch,
     BugHunterChallenge,
     BugHunterDuelMatch,
     BugHunterDuelQueue,

@@ -232,3 +232,273 @@ BUG_HUNTER_CATALOGUE: list[dict] = [
         ],
     },
 ]
+
+# ---------------------------------------------------------------------------
+# Phase 3 — Dedicated Multi-Bug Boss Hunt Challenges
+# ---------------------------------------------------------------------------
+BOSS_HUNT_CATALOGUE: list[dict] = [
+    {
+        "slug": "boss-inventory-ledger",
+        "title": "Boss: Broken Inventory & Discount Engine",
+        "difficulty": "Medium",
+        "category": "Logical Errors",
+        "description": (
+            "A checkout pricing engine receives an array of item prices `prices` and a coupon percentage `discountPct` (0-100). "
+            "It must: (1) ignore negative/invalid prices, (2) apply a 10% bulk bonus discount BEFORE the coupon if there are at least 5 valid items, "
+            "(3) apply `discountPct` (clamped to 0..100), and (4) return the integer floor total. "
+            "There are 3 distinct bugs hidden in this program — fix all of them so every test passes."
+        ),
+        "expected_behavior": "Filter out prices <= 0, apply 10% bulk discount when validCount >= 5, clamp discountPct to [0, 100], and return floored integer total.",
+        "function_name": "calcOrderTotal",
+        "param_types": ["int[]", "int"],
+        "return_type": "int",
+        "broken_code": {
+            "python": (
+                "def calcOrderTotal(prices, discountPct):\n"
+                "    # Bug 1: includes negative prices\n"
+                "    valid = [p for p in prices if p != 0]\n"
+                "    subtotal = sum(valid)\n"
+                "    # Bug 2: wrong threshold (> 5 instead of >= 5)\n"
+                "    if len(valid) > 5:\n"
+                "        subtotal = (subtotal * 90) // 100\n"
+                "    # Bug 3: does not clamp discountPct to [0, 100]\n"
+                "    return (subtotal * (100 - discountPct)) // 100\n"
+            ),
+            "javascript": (
+                "function calcOrderTotal(prices, discountPct) {\n"
+                "  const valid = prices.filter(p => p !== 0);\n"
+                "  let subtotal = valid.reduce((a, b) => a + b, 0);\n"
+                "  if (valid.length > 5) {\n"
+                "    subtotal = Math.floor((subtotal * 90) / 100);\n"
+                "  }\n"
+                "  return Math.floor((subtotal * (100 - discountPct)) / 100);\n"
+                "}\n"
+            ),
+            "java": (
+                "class Solution {\n"
+                "    public int calcOrderTotal(int[] prices, int discountPct) {\n"
+                "        int subtotal = 0, count = 0;\n"
+                "        for (int p : prices) {\n"
+                "            if (p != 0) { subtotal += p; count++; }\n"
+                "        }\n"
+                "        if (count > 5) subtotal = (subtotal * 90) / 100;\n"
+                "        return (subtotal * (100 - discountPct)) / 100;\n"
+                "    }\n"
+                "}\n"
+            ),
+            "cpp": (
+                "#include <vector>\nusing namespace std;\nclass Solution {\npublic:\n"
+                "    int calcOrderTotal(vector<int>& prices, int discountPct) {\n"
+                "        int subtotal = 0, count = 0;\n"
+                "        for (int p : prices) { if (p != 0) { subtotal += p; count++; } }\n"
+                "        if (count > 5) subtotal = (subtotal * 90) / 100;\n"
+                "        return (subtotal * (100 - discountPct)) / 100;\n"
+                "    }\n"
+                "};\n"
+            ),
+        },
+        "reference_solution": {
+            "python": (
+                "def calcOrderTotal(prices, discountPct):\n"
+                "    valid = [p for p in prices if p > 0]\n"
+                "    subtotal = sum(valid)\n"
+                "    if len(valid) >= 5:\n"
+                "        subtotal = (subtotal * 90) // 100\n"
+                "    pct = max(0, min(100, discountPct))\n"
+                "    return (subtotal * (100 - pct)) // 100\n"
+            ),
+            "javascript": (
+                "function calcOrderTotal(prices, discountPct) {\n"
+                "  const valid = prices.filter(p => p > 0);\n"
+                "  let subtotal = valid.reduce((a, b) => a + b, 0);\n"
+                "  if (valid.length >= 5) {\n"
+                "    subtotal = Math.floor((subtotal * 90) / 100);\n"
+                "  }\n"
+                "  const pct = Math.max(0, Math.min(100, discountPct));\n"
+                "  return Math.floor((subtotal * (100 - pct)) / 100);\n"
+                "}\n"
+            ),
+            "java": (
+                "class Solution {\n"
+                "    public int calcOrderTotal(int[] prices, int discountPct) {\n"
+                "        int subtotal = 0, count = 0;\n"
+                "        for (int p : prices) {\n"
+                "            if (p > 0) { subtotal += p; count++; }\n"
+                "        }\n"
+                "        if (count >= 5) subtotal = (subtotal * 90) / 100;\n"
+                "        int pct = Math.max(0, Math.min(100, discountPct));\n"
+                "        return (subtotal * (100 - pct)) / 100;\n"
+                "    }\n"
+                "}\n"
+            ),
+            "cpp": (
+                "#include <vector>\n#include <algorithm>\nusing namespace std;\nclass Solution {\npublic:\n"
+                "    int calcOrderTotal(vector<int>& prices, int discountPct) {\n"
+                "        int subtotal = 0, count = 0;\n"
+                "        for (int p : prices) { if (p > 0) { subtotal += p; count++; } }\n"
+                "        if (count >= 5) subtotal = (subtotal * 90) / 100;\n"
+                "        int pct = max(0, min(100, discountPct));\n"
+                "        return (subtotal * (100 - pct)) / 100;\n"
+                "    }\n"
+                "};\n"
+            ),
+        },
+        "bug_explanation": "Bug 1: `p != 0` kept negative prices. Bug 2: `count > 5` missed the exact 5-item bulk tier. Bug 3: `discountPct` was not clamped to `[0, 100]`.",
+        "fix_explanation": "Filter with `p > 0`, use `>= 5` for the bulk discount, and clamp `discountPct` to `[0, 100]`.",
+        "hints": [
+            "Check how negative item prices are filtered.",
+            "Check the bulk-item boundary condition (5 items should qualify).",
+            "What happens if `discountPct` is negative or greater than 100?",
+        ],
+        "test_cases": [
+            {"input": [[100, 200], 10], "expected": 270, "hidden": False},
+            {"input": [[20, 20, 20, 20, 20], 0], "expected": 90, "hidden": False},
+            {"input": [[100, -50, 200], 10], "expected": 270, "hidden": True},
+            {"input": [[100, 100], 150], "expected": 0, "hidden": True},
+            {"input": [[100, 100], -20], "expected": 200, "hidden": True},
+        ],
+    },
+    {
+        "slug": "boss-rate-window-analyzer",
+        "title": "Boss: Sliding Window Peak & Anomaly Guard",
+        "difficulty": "Hard",
+        "category": "Algorithm Errors",
+        "description": (
+            "Given an integer array `nums` and window size `k`, return the maximum sum of any contiguous subarray of size `k`. "
+            "If `k <= 0` or `k > len(nums)`, return `0`. "
+            "This program has 3 bugs: an invalid guard, an off-by-one window slide, and a negative-sum initialization bug."
+        ),
+        "expected_behavior": "Return `0` if `k <= 0` or `k > len(nums)`, otherwise return the maximum sum of any contiguous subarray of length `k` (works for all-negative arrays too).",
+        "function_name": "maxWindowSum",
+        "param_types": ["int[]", "int"],
+        "return_type": "int",
+        "broken_code": {
+            "python": (
+                "def maxWindowSum(nums, k):\n"
+                "    if k < 0 or k > len(nums):\n"
+                "        return 0\n"
+                "    cur = sum(nums[:k])\n"
+                "    best = 0\n"
+                "    for i in range(k, len(nums)):\n"
+                "        cur += nums[i] - nums[i - k + 1]\n"
+                "        if cur > best:\n"
+                "            best = cur\n"
+                "    return best\n"
+            ),
+            "javascript": (
+                "function maxWindowSum(nums, k) {\n"
+                "  if (k < 0 || k > nums.length) return 0;\n"
+                "  let cur = 0;\n"
+                "  for (let i = 0; i < k; i++) cur += nums[i];\n"
+                "  let best = 0;\n"
+                "  for (let i = k; i < nums.length; i++) {\n"
+                "    cur += nums[i] - nums[i - k + 1];\n"
+                "    if (cur > best) best = cur;\n"
+                "  }\n"
+                "  return best;\n"
+                "}\n"
+            ),
+            "java": (
+                "class Solution {\n"
+                "    public int maxWindowSum(int[] nums, int k) {\n"
+                "        if (k < 0 || k > nums.length) return 0;\n"
+                "        int cur = 0;\n"
+                "        for (int i = 0; i < k; i++) cur += nums[i];\n"
+                "        int best = 0;\n"
+                "        for (int i = k; i < nums.length; i++) {\n"
+                "            cur += nums[i] - nums[i - k + 1];\n"
+                "            if (cur > best) best = cur;\n"
+                "        }\n"
+                "        return best;\n"
+                "    }\n"
+                "}\n"
+            ),
+            "cpp": (
+                "#include <vector>\nusing namespace std;\nclass Solution {\npublic:\n"
+                "    int maxWindowSum(vector<int>& nums, int k) {\n"
+                "        if (k < 0 || k > (int)nums.size()) return 0;\n"
+                "        int cur = 0;\n"
+                "        for (int i = 0; i < k; i++) cur += nums[i];\n"
+                "        int best = 0;\n"
+                "        for (int i = k; i < (int)nums.size(); i++) {\n"
+                "            cur += nums[i] - nums[i - k + 1];\n"
+                "            if (cur > best) best = cur;\n"
+                "        }\n"
+                "        return best;\n"
+                "    }\n"
+                "};\n"
+            ),
+        },
+        "reference_solution": {
+            "python": (
+                "def maxWindowSum(nums, k):\n"
+                "    if k <= 0 or k > len(nums):\n"
+                "        return 0\n"
+                "    cur = sum(nums[:k])\n"
+                "    best = cur\n"
+                "    for i in range(k, len(nums)):\n"
+                "        cur += nums[i] - nums[i - k]\n"
+                "        if cur > best:\n"
+                "            best = cur\n"
+                "    return best\n"
+            ),
+            "javascript": (
+                "function maxWindowSum(nums, k) {\n"
+                "  if (k <= 0 || k > nums.length) return 0;\n"
+                "  let cur = 0;\n"
+                "  for (let i = 0; i < k; i++) cur += nums[i];\n"
+                "  let best = cur;\n"
+                "  for (let i = k; i < nums.length; i++) {\n"
+                "    cur += nums[i] - nums[i - k];\n"
+                "    if (cur > best) best = cur;\n"
+                "  }\n"
+                "  return best;\n"
+                "}\n"
+            ),
+            "java": (
+                "class Solution {\n"
+                "    public int maxWindowSum(int[] nums, int k) {\n"
+                "        if (k <= 0 || k > nums.length) return 0;\n"
+                "        int cur = 0;\n"
+                "        for (int i = 0; i < k; i++) cur += nums[i];\n"
+                "        int best = cur;\n"
+                "        for (int i = k; i < nums.length; i++) {\n"
+                "            cur += nums[i] - nums[i - k];\n"
+                "            if (cur > best) best = cur;\n"
+                "        }\n"
+                "        return best;\n"
+                "    }\n"
+                "}\n"
+            ),
+            "cpp": (
+                "#include <vector>\nusing namespace std;\nclass Solution {\npublic:\n"
+                "    int maxWindowSum(vector<int>& nums, int k) {\n"
+                "        if (k <= 0 || k > (int)nums.size()) return 0;\n"
+                "        int cur = 0;\n"
+                "        for (int i = 0; i < k; i++) cur += nums[i];\n"
+                "        int best = cur;\n"
+                "        for (int i = k; i < (int)nums.size(); i++) {\n"
+                "            cur += nums[i] - nums[i - k];\n"
+                "            if (cur > best) best = cur;\n"
+                "        }\n"
+                "        return best;\n"
+                "    }\n"
+                "};\n"
+            ),
+        },
+        "bug_explanation": "Bug 1: `k < 0` allowed `k == 0`. Bug 2: `best = 0` failed on all-negative arrays and skipped the initial window. Bug 3: `nums[i - k + 1]` subtracted the wrong outgoing element.",
+        "fix_explanation": "Guard with `k <= 0`, initialize `best = cur`, and subtract `nums[i - k]` when sliding.",
+        "hints": [
+            "Check what happens when `k == 0`.",
+            "Initialize `best` to the first window sum `cur` instead of `0`.",
+            "Verify the index of the element leaving the window (`i - k`, not `i - k + 1`).",
+        ],
+        "test_cases": [
+            {"input": [[2, 1, 5, 1, 3, 2], 3], "expected": 9, "hidden": False},
+            {"input": [[-5, -2, -3, -4], 2], "expected": -5, "hidden": True},
+            {"input": [[4, 2], 0], "expected": 0, "hidden": True},
+            {"input": [[1, 2], 5], "expected": 0, "hidden": True},
+        ],
+    },
+]
+

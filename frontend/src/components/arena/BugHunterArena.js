@@ -11,7 +11,6 @@ import {
   Flag,
   Flame,
   Lightbulb,
-  Lock,
   Play,
   RotateCcw,
   Send,
@@ -28,6 +27,8 @@ import { useToast } from '../../context/ToastContext';
 import { bugHunterAPI } from '../../services/api';
 import useChatSocket from '../../hooks/useChatSocket';
 import LoadingSpinner from '../LoadingSpinner';
+import BugBlitzWorkspace from './BugBlitzWorkspace';
+import BossHuntWorkspace from './BossHuntWorkspace';
 import '../../styles/bug_hunter.css';
 
 const MONACO_LANG_MAP = {
@@ -65,6 +66,8 @@ export default function BugHunterArena({ members = [], onReturnToArena }) {
   const [stats, setStats] = useState(null);
   const [recentAttempts, setRecentAttempts] = useState([]);
   const [duelMatches, setDuelMatches] = useState([]);
+  const [blitzSessions, setBlitzSessions] = useState([]);
+  const [bossMatches, setBossMatches] = useState([]);
   const [inQueue, setInQueue] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -83,6 +86,13 @@ export default function BugHunterArena({ members = [], onReturnToArena }) {
   // Active workspaces
   const [attempt, setAttempt] = useState(null);
   const [activeDuelId, setActiveDuelId] = useState(null);
+  const [activeBlitzId, setActiveBlitzId] = useState(null);
+  const [activeBossId, setActiveBossId] = useState(null);
+  const [blitzLang, setBlitzLang] = useState('python');
+  const [blitzOppId, setBlitzOppId] = useState('');
+  const [bossLang, setBossLang] = useState('python');
+  const [bossDiff, setBossDiff] = useState('Any');
+  const [bossOppId, setBossOppId] = useState('');
   const [codeBuffers, setCodeBuffers] = useState({});
   const [runResult, setRunResult] = useState(null);
   const [submitResult, setSubmitResult] = useState(null);
@@ -101,18 +111,44 @@ export default function BugHunterArena({ members = [], onReturnToArena }) {
     });
   }, []);
 
+  const upsertBlitz = useCallback((updated) => {
+    if (!updated?.id) return;
+    setBlitzSessions((prev) => {
+      const idx = prev.findIndex((m) => m.id === updated.id);
+      if (idx === -1) return [updated, ...prev];
+      const next = [...prev];
+      next[idx] = updated;
+      return next;
+    });
+  }, []);
+
+  const upsertBoss = useCallback((updated) => {
+    if (!updated?.id) return;
+    setBossMatches((prev) => {
+      const idx = prev.findIndex((m) => m.id === updated.id);
+      if (idx === -1) return [updated, ...prev];
+      const next = [...prev];
+      next[idx] = updated;
+      return next;
+    });
+  }, []);
+
   const loadData = useCallback(async () => {
     try {
-      const [metaData, statsData, duelsData] = await Promise.all([
+      const [metaData, statsData, duelsData, blitzData, bossData] = await Promise.all([
         bugHunterAPI.getMeta(),
         bugHunterAPI.getMyStats(),
         bugHunterAPI.duelList(),
+        bugHunterAPI.blitzList(),
+        bugHunterAPI.bossList(),
       ]);
       setMeta(metaData);
       setInQueue(Boolean(metaData?.in_duel_queue));
       setStats(statsData?.stats || null);
       setRecentAttempts(statsData?.recent_attempts || []);
       setDuelMatches(Array.isArray(duelsData) ? duelsData : []);
+      setBlitzSessions(Array.isArray(blitzData) ? blitzData : []);
+      setBossMatches(Array.isArray(bossData) ? bossData : []);
     } catch (err) {
       showError(err.message || 'Failed to load Bug Hunter.');
     } finally {
@@ -128,8 +164,16 @@ export default function BugHunterArena({ members = [], onReturnToArena }) {
     () => duelMatches.find((m) => m.id === activeDuelId) || null,
     [duelMatches, activeDuelId]
   );
+  const activeBlitz = useMemo(
+    () => blitzSessions.find((s) => s.id === activeBlitzId) || null,
+    [blitzSessions, activeBlitzId]
+  );
+  const activeBoss = useMemo(
+    () => bossMatches.find((m) => m.id === activeBossId) || null,
+    [bossMatches, activeBossId]
+  );
 
-  // WebSocket synchronization for Phase 2 1v1 Bug Duels
+  // WebSocket synchronization for Phase 2 & Phase 3 Bug Hunter modes
   const handleWsMessage = useCallback(
     (msg) => {
       if (!msg?.type) return;
@@ -139,6 +183,8 @@ export default function BugHunterArena({ members = [], onReturnToArena }) {
       } else if (msg.type === 'bug_hunter_duel_started' && msg.match) {
         upsertDuel(msg.match);
         setAttempt(null);
+        setActiveBlitzId(null);
+        setActiveBossId(null);
         setRunResult(null);
         setSubmitResult(null);
         setInQueue(false);
@@ -152,9 +198,28 @@ export default function BugHunterArena({ members = [], onReturnToArena }) {
       } else if (msg.type === 'bug_hunter_duel_finished' && msg.match) {
         upsertDuel(msg.match);
         bugHunterAPI.getMyStats().then((d) => setStats(d?.stats || null)).catch(() => {});
+      } else if (msg.type === 'bug_hunter_blitz_challenge' && msg.session) {
+        upsertBlitz(msg.session);
+        info(`Bug Blitz challenge from @${msg.session.player_1?.username}!`);
+      } else if (msg.type === 'bug_hunter_blitz_started' && msg.session) {
+        upsertBlitz(msg.session);
+        setActiveBlitzId(msg.session.id);
+        success('Bug Blitz started!');
+      } else if ((msg.type === 'bug_hunter_blitz_progress' || msg.type === 'bug_hunter_blitz_finished') && msg.session) {
+        upsertBlitz(msg.session);
+      } else if (msg.type === 'bug_hunter_boss_challenge' && msg.match) {
+        upsertBoss(msg.match);
+        info(`Boss Hunt challenge from @${msg.match.player_1?.username}!`);
+      } else if (msg.type === 'bug_hunter_boss_started' && msg.match) {
+        upsertBoss(msg.match);
+        setActiveBossId(msg.match.id);
+        success('Boss Hunt started!');
+      } else if (msg.type === 'bug_hunter_boss_finished' && msg.match) {
+        upsertBoss(msg.match);
+        bugHunterAPI.getMyStats().then((d) => setStats(d?.stats || null)).catch(() => {});
       }
     },
-    [upsertDuel, info, success]
+    [upsertDuel, upsertBlitz, upsertBoss, info, success]
   );
 
   useChatSocket(handleWsMessage);
@@ -266,6 +331,32 @@ export default function BugHunterArena({ members = [], onReturnToArena }) {
 
   if (loading) {
     return <LoadingSpinner text="Loading Bug Hunter..." />;
+  }
+
+  if (activeBlitz) {
+    return (
+      <BugBlitzWorkspace
+        session={activeBlitz}
+        onUpdate={upsertBlitz}
+        onExit={() => {
+          setActiveBlitzId(null);
+          loadData();
+        }}
+      />
+    );
+  }
+
+  if (activeBoss) {
+    return (
+      <BossHuntWorkspace
+        match={activeBoss}
+        onUpdate={upsertBoss}
+        onExit={() => {
+          setActiveBossId(null);
+          loadData();
+        }}
+      />
+    );
   }
 
   // ── ACTIVE 1v1 BUG DUEL WORKSPACE ──
@@ -843,10 +934,60 @@ export default function BugHunterArena({ members = [], onReturnToArena }) {
   const incomingDuels = duelMatches.filter(
     (m) => m.status === 'pending' && m.player_2?.id === user?.id
   );
+  const incomingBlitz = blitzSessions.filter(
+    (s) => s.status === 'pending' && s.player_2?.id === user?.id
+  );
+  const incomingBoss = bossMatches.filter(
+    (m) => m.status === 'pending' && m.player_2?.id === user?.id
+  );
 
   // ── BUG HUNTER LANDING PAGE ──
   return (
     <div className="bh-container">
+      {/* Incoming Bug Blitz / Boss Hunt Challenges */}
+      {(incomingBlitz.length > 0 || incomingBoss.length > 0) && (
+        <div className="bh-card" style={{ borderColor: 'rgba(251, 191, 36, 0.45)' }}>
+          <h3 style={{ margin: '0 0 0.75rem', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Sparkles size={18} style={{ color: '#fbbf24' }} /> Incoming Blitz &amp; Boss Challenges
+          </h3>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+            {incomingBlitz.map((s) => (
+              <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem' }}>
+                <div>
+                  <strong>@{s.player_1?.username}</strong> invited you to <strong>Bug Blitz</strong> ({s.language})
+                </div>
+                <button
+                  className="btn btn-primary btn-sm"
+                  onClick={async () => {
+                    const started = await bugHunterAPI.blitzAccept(s.id);
+                    upsertBlitz(started);
+                    setActiveBlitzId(started.id);
+                  }}
+                >
+                  <Check size={14} /> Accept Blitz
+                </button>
+              </div>
+            ))}
+            {incomingBoss.map((m) => (
+              <div key={m.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem' }}>
+                <div>
+                  <strong>@{m.player_1?.username}</strong> invited you to <strong>Boss Hunt</strong> ({m.challenge?.title} · {m.language})
+                </div>
+                <button
+                  className="btn btn-primary btn-sm"
+                  onClick={async () => {
+                    const started = await bugHunterAPI.bossAccept(m.id);
+                    upsertBoss(started);
+                    setActiveBossId(started.id);
+                  }}
+                >
+                  <Check size={14} /> Accept Boss Hunt
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       {/* Incoming 1v1 Bug Duels */}
       {incomingDuels.length > 0 && (
         <div className="bh-card" style={{ borderColor: 'rgba(56, 189, 248, 0.45)' }}>
@@ -931,27 +1072,27 @@ export default function BugHunterArena({ members = [], onReturnToArena }) {
           </p>
         </div>
 
-        <div className="bh-mode-card locked">
+        <div className="bh-mode-card active">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <strong style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <Zap size={17} /> Bug Blitz
+              <Zap size={17} style={{ color: '#fbbf24' }} /> Bug Blitz
             </strong>
-            <span className="badge badge-amber"><Lock size={11} /> Phase 3</span>
+            <span className="badge badge-green">Playable</span>
           </div>
           <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-            Timed multi-round debugging sprints with streak multipliers. Coming in Phase 3.
+            Timed 4:00 multi-round debugging sprints with consecutive streak multipliers.
           </p>
         </div>
 
-        <div className="bh-mode-card locked">
+        <div className="bh-mode-card active">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <strong style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <ShieldAlert size={17} /> Boss Hunt
+              <ShieldAlert size={17} style={{ color: '#f87171' }} /> Boss Hunt
             </strong>
-            <span className="badge badge-amber"><Lock size={11} /> Phase 3</span>
+            <span className="badge badge-green">Playable</span>
           </div>
           <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-            Large multi-bug programs requiring full system fixes. Coming in Phase 3.
+            Large multi-bug programs requiring full system fixes and special achievements.
           </p>
         </div>
       </div>
@@ -1042,6 +1183,113 @@ export default function BugHunterArena({ members = [], onReturnToArena }) {
               </button>
             )}
           </div>
+        </div>
+
+        {/* Bug Blitz Launcher */}
+        <div className="bh-card">
+          <h3 style={{ margin: '0 0 0.35rem', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Zap size={18} style={{ color: '#fbbf24' }} /> Bug Blitz (4:00 Sprint)
+          </h3>
+          <div className="bh-form-grid">
+            <div className="bh-field">
+              <label>Language</label>
+              <select className="bh-select" value={blitzLang} onChange={(e) => setBlitzLang(e.target.value)}>
+                {meta.languages.map((lang) => (
+                  <option key={lang.id} value={lang.id} disabled={!lang.available}>
+                    {lang.label}{lang.available ? '' : ' (Unavailable)'}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="bh-field">
+              <label>Opponent (Optional 1v1)</label>
+              <select className="bh-select" value={blitzOppId} onChange={(e) => setBlitzOppId(e.target.value)}>
+                <option value="">Solo Sprint</option>
+                {members.filter((m) => m.id !== user?.id).map((m) => (
+                  <option key={m.id} value={m.id}>@{m.username}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <button
+            className="btn btn-primary"
+            onClick={async () => {
+              setBusy(true);
+              try {
+                const sess = await bugHunterAPI.blitzStart({
+                  language: blitzLang,
+                  opponentId: blitzOppId || null,
+                });
+                upsertBlitz(sess);
+                if (!blitzOppId) setActiveBlitzId(sess.id);
+                else success('Bug Blitz challenge sent!');
+              } catch (e) {
+                showError(e.message || 'Failed to start Bug Blitz.');
+              } finally {
+                setBusy(false);
+              }
+            }}
+            disabled={busy}
+          >
+            <Zap size={15} /> {blitzOppId ? 'Challenge to Bug Blitz' : 'Start Solo Bug Blitz'}
+          </button>
+        </div>
+
+        {/* Boss Hunt Launcher */}
+        <div className="bh-card">
+          <h3 style={{ margin: '0 0 0.35rem', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <ShieldAlert size={18} style={{ color: '#f87171' }} /> Boss Hunt (Multi-Bug)
+          </h3>
+          <div className="bh-form-grid">
+            <div className="bh-field">
+              <label>Difficulty</label>
+              <select className="bh-select" value={bossDiff} onChange={(e) => setBossDiff(e.target.value)}>
+                {meta.difficulties.map((d) => <option key={d} value={d}>{d}</option>)}
+              </select>
+            </div>
+            <div className="bh-field">
+              <label>Language</label>
+              <select className="bh-select" value={bossLang} onChange={(e) => setBossLang(e.target.value)}>
+                {meta.languages.map((lang) => (
+                  <option key={lang.id} value={lang.id} disabled={!lang.available}>
+                    {lang.label}{lang.available ? '' : ' (Unavailable)'}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="bh-field">
+              <label>Opponent (Optional 1v1)</label>
+              <select className="bh-select" value={bossOppId} onChange={(e) => setBossOppId(e.target.value)}>
+                <option value="">Solo Boss Hunt</option>
+                {members.filter((m) => m.id !== user?.id).map((m) => (
+                  <option key={m.id} value={m.id}>@{m.username}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <button
+            className="btn btn-primary"
+            onClick={async () => {
+              setBusy(true);
+              try {
+                const m = await bugHunterAPI.bossStart({
+                  language: bossLang,
+                  difficulty: bossDiff,
+                  opponentId: bossOppId || null,
+                });
+                upsertBoss(m);
+                if (!bossOppId) setActiveBossId(m.id);
+                else success('Boss Hunt challenge sent!');
+              } catch (e) {
+                showError(e.message || 'Failed to start Boss Hunt.');
+              } finally {
+                setBusy(false);
+              }
+            }}
+            disabled={busy}
+          >
+            <ShieldAlert size={15} /> {bossOppId ? 'Challenge to Boss Hunt' : 'Start Solo Boss Hunt'}
+          </button>
         </div>
       </div>
 

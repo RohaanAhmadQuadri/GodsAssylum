@@ -10,7 +10,12 @@ from typing import Any
 from fastapi import HTTPException
 from sqlalchemy.orm import Session as DBSession
 
-from app.games.bug_hunter_data import BH_CATEGORIES, BH_LANGUAGES, BUG_HUNTER_CATALOGUE
+from app.games.bug_hunter_data import (
+    BH_CATEGORIES,
+    BH_LANGUAGES,
+    BOSS_HUNT_CATALOGUE,
+    BUG_HUNTER_CATALOGUE,
+)
 from app.models.bug_hunter import (
     BugHunterAttempt,
     BugHunterChallenge,
@@ -55,7 +60,7 @@ def ensure_bug_hunter_catalogue(db: DBSession) -> None:
     changed = False
     supported_langs_json = json.dumps([l["id"] for l in BH_LANGUAGES])
 
-    for item in BUG_HUNTER_CATALOGUE:
+    for item in [*BUG_HUNTER_CATALOGUE, *BOSS_HUNT_CATALOGUE]:
         if item["slug"] in existing:
             continue
         ch = BugHunterChallenge(
@@ -97,7 +102,8 @@ def _pick_challenge(
         if specific:
             return specific
 
-    q = db.query(BugHunterChallenge)
+    # Exclude dedicated Boss Hunt challenges from regular Solo/Duel pools
+    q = db.query(BugHunterChallenge).filter(~BugHunterChallenge.slug.startswith("boss-"))
     if difficulty and difficulty != "Any":
         q = q.filter(BugHunterChallenge.difficulty == difficulty)
     if category and category != "Any":
@@ -484,6 +490,9 @@ def get_user_stats_and_history(db: DBSession, user: User) -> dict[str, Any]:
             "duel_wins": stats.duel_wins,
             "duel_losses": stats.duel_losses,
             "duel_draws": stats.duel_draws,
+            "blitz_best_score": stats.blitz_best_score,
+            "boss_completions": stats.boss_completions,
+            "boss_achievements": json.loads(stats.boss_achievements_json or "[]"),
             "total_submissions": stats.total_submissions,
             "accepted_submissions": stats.accepted_submissions,
             "accuracy": accuracy,

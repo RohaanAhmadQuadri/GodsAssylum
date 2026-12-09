@@ -32,3 +32,16 @@ class BugDuelQueueRequest(BaseModel):
     difficulty: BHDifficulty = "Any"
     category: str = Field(default="Any", max_length=64)
     language: BHLanguage = "python"
+
+
+class BugBlitzStartRequest(BaseModel):
+    language: BHLanguage = "python"
+    opponent_id: str | None = Field(default=None, max_length=36)
+    duration_seconds: int = Field(default=240, ge=60, le=900)
+
+
+class BugBossStartRequest(BaseModel):
+    language: BHLanguage = "python"
+    difficulty: BHDifficulty = "Any"
+    opponent_id: str | None = Field(default=None, max_length=36)
+    duration_seconds: int = Field(default=600, ge=180, le=1800)
