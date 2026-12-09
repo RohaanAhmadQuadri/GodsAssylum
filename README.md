@@ -9,8 +9,11 @@ God's Assylum is a private, invitation-only social platform and real-time multip
 - **Invitation-Only Access**: Cryptographic single-use invite links with expiration, revocation, and admin approval before new accounts become active.
 - **Real-Time Group Chat**: WebSocket-powered messaging with replies, emoji support, image uploads, message deletion, and history pagination.
 - **Multiplayer & Arena Games**:
-  - **Multiplayer**: Chess, Connect Four, Battleship, Rock Paper Scissors, Word Guessing, Reaction Time, and Code Battle (with Monaco Editor).
-  - **Leaderboards & Stats**: Match history, win/loss tracking, points, and achievements.
+  - **1v1 & Party Games**: Tic-Tac-Toe, Chess, Connect Four, Battleship, Rock Paper Scissors, Word Guessing, Reaction Time, and Multiplayer Trivia/Quiz Rooms.
+  - **Code Battle**: Competitive 1v1 coding duels with Monaco Editor, Quick Match queue, and sandboxed test-case judging.
+  - **Code Golf**: 1v1 multiplayer and solo practice where the shortest valid solution wins, with live character counting and a dedicated Code Golf leaderboard.
+  - **Bug Hunter**: Debugging game with **Solo Hunt**, **1v1 Bug Duel**, **Bug Blitz** (timed multi-round sprint with streak multipliers), and **Boss Hunt** (multi-bug programs).
+  - **Leaderboards & Stats**: Match history, win/loss tracking, points, separate game-specific leaderboards, and achievements.
 - **Member Profiles & Gallery**: Customizable avatars, bios, personal stats, and a shared photo gallery.
 - **Security & Admin Controls**: Argon2id password hashing, HTTP-only cookie sessions, 2FA/TOTP support, rate limiting, and an admin panel for user/invite management.
 
@@ -34,6 +37,7 @@ God's Assylum is a private, invitation-only social platform and real-time multip
    venv\Scripts\activate
    pip install -r requirements.txt
    copy .env.example .env
+   alembic upgrade head
    ```
 
 2. **Frontend setup**:
