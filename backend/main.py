@@ -127,3 +127,33 @@ app.include_router(setup_router)
 @app.get("/api/health")
 async def health_check():
     return {"status": "ok", "app": "God's Assylum"}
+
+
+# ---------------------------------------------------------------------------
+# Production React SPA serving (when frontend/build exists)
+# ---------------------------------------------------------------------------
+from fastapi import HTTPException  # noqa: E402
+from fastapi.responses import FileResponse  # noqa: E402
+
+_FRONTEND_BUILD_DIR = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "frontend", "build")
+)
+_FRONTEND_INDEX = os.path.join(_FRONTEND_BUILD_DIR, "index.html")
+_FRONTEND_STATIC = os.path.join(_FRONTEND_BUILD_DIR, "static")
+
+if os.path.isdir(_FRONTEND_STATIC):
+    app.mount("/static", StaticFiles(directory=_FRONTEND_STATIC), name="frontend-static")
+
+if os.path.isfile(_FRONTEND_INDEX):
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def serve_react_spa(full_path: str):
+        if full_path.startswith("api/") or full_path == "api":
+            raise HTTPException(status_code=404, detail="Not found")
+        if full_path:
+            candidate = os.path.abspath(os.path.join(_FRONTEND_BUILD_DIR, full_path))
+            if (
+                candidate.startswith(_FRONTEND_BUILD_DIR + os.sep)
+                and os.path.isfile(candidate)
+            ):
+                return FileResponse(candidate)
+        return FileResponse(_FRONTEND_INDEX)
