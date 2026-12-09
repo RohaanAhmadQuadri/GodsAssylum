@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <!-- Background Gradient -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a0a12" />
+      <stop offset="50%" stop-color="#121224" />
+      <stop offset="100%" stop-color="#050508" />
+    </linearGradient>
+
+    <!-- Neon Glow Gradient -->
+    <linearGradient id="cyberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06b6d4" />
+      <stop offset="50%" stop-color="#3b82f6" />
+      <stop offset="100%" stop-color="#8b5cf6" />
+    </linearGradient>
+
+    <!-- Inner Core Gradient -->
+    <linearGradient id="coreGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8b5cf6" />
+      <stop offset="50%" stop-color="#3b82f6" />
+      <stop offset="100%" stop-color="#06b6d4" />
+    </linearGradient>
+
+    <!-- Outer Glow Filter -->
+    <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Dark Obsidian Hexagon Base -->
+  <polygon points="50,4 90,26 90,74 50,96 10,74 10,26" fill="url(#bgGrad)" stroke="url(#cyberGrad)" stroke-width="2.2" />
+
+  <!-- Outer Tech Circuit Ring / Notch Accents -->
+  <circle cx="50" cy="50" r="36" fill="none" stroke="rgba(100, 150, 255, 0.2)" stroke-width="1.2" stroke-dasharray="6 3 2 3" />
+  
+  <!-- Corner Reticle Nodes -->
+  <circle cx="50" cy="4" r="2" fill="#06b6d4" />
+  <circle cx="90" cy="26" r="2" fill="#3b82f6" />
+  <circle cx="90" cy="74" r="2" fill="#8b5cf6" />
+  <circle cx="50" cy="96" r="2" fill="#8b5cf6" />
+  <circle cx="10" cy="74" r="2" fill="#3b82f6" />
+  <circle cx="10" cy="26" r="2" fill="#06b6d4" />
+
+  <!-- Inner Sacred Tech Geometry (The Asylum Eye / Monogram Crest) -->
+  <g filter="url(#neonGlow)">
+    <!-- Inner Concentric Circle -->
+    <circle cx="50" cy="50" r="24" fill="none" stroke="url(#cyberGrad)" stroke-width="2" stroke-dasharray="24 6 12 6" />
+
+    <!-- Sharp Futuristic Triangular Apex (God's Crown) -->
+    <path d="M50 20 L68 62 L50 54 L32 62 Z" fill="url(#coreGrad)" opacity="0.9" />
+
+    <!-- Central Glowing Core Eye / Diamond -->
+    <polygon points="50,38 58,50 50,62 42,50" fill="#06b6d4" />
+    <circle cx="50" cy="50" r="3.5" fill="#ffffff" />
+
+    <!-- Crosshair Sights -->
+    <line x1="50" y1="12" x2="50" y2="24" stroke="#06b6d4" stroke-width="1.8" />
+    <line x1="50" y1="76" x2="50" y2="88" stroke="#8b5cf6" stroke-width="1.8" />
+    <line x1="16" y1="50" x2="28" y2="50" stroke="#3b82f6" stroke-width="1.8" />
+    <line x1="72" y1="50" x2="84" y2="50" stroke="#3b82f6" stroke-width="1.8" />
+  </g>
+</svg>

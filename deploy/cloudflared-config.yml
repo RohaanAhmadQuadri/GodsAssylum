@@ -1,0 +1,23 @@
+# GOD'S ASSYLUM — Cloudflare Tunnel Configuration Template
+# Place at: ~/.cloudflared/config.yml (or /etc/cloudflared/config.yml)
+# Replace <TUNNEL_UUID>, <CREDENTIALS_PATH>, and <YOUR_DOMAIN> with your actual values.
+
+tunnel: <TUNNEL_UUID>
+credentials-file: <CREDENTIALS_PATH>/<TUNNEL_UUID>.json
+
+ingress:
+  # Route API & WebSocket traffic to FastAPI bound strictly to localhost
+  - hostname: <YOUR_DOMAIN>
+    path: /api/*
+    service: http://127.0.0.1:8000
+    originRequest:
+      noTLSVerify: false
+      connectTimeout: 30s
+      keepAliveConnections: 100
+
+  # Route static React production build (if served by FastAPI or local reverse proxy on 127.0.0.1:8000)
+  - hostname: <YOUR_DOMAIN>
+    service: http://127.0.0.1:8000
+
+  # Catch-all 404 for unmatched hostnames
+  - service: http_status:404

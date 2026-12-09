@@ -1,0 +1,129 @@
+"""
+GOD'S ASSYLUM — FastAPI Application Entry Point
+=================================================
+Run with:  uvicorn main:app --host 127.0.0.1 --port 8000 --reload
+"""
+from __future__ import annotations
+
+import os
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+
+from app.config import settings
+from app.database.database import Base, engine
+from app.middleware.security import SecurityHeadersMiddleware
+from app.security.rate_limiter import limiter
+
+# Import models so metadata is populated for create_all / Alembic
+import app.models  # noqa: F401
+
+# ---------------------------------------------------------------------------
+# Create tables (dev convenience — use Alembic migrations in production)
+# ---------------------------------------------------------------------------
+Base.metadata.create_all(bind=engine)
+
+
+def _ensure_arena_state_column() -> None:
+    """Ensure incremental columns exist on pre-existing SQLite databases."""
+    from sqlalchemy import inspect, text
+
+    inspector = inspect(engine)
+    if "arena_matches" in inspector.get_table_names():
+        cols = {c["name"] for c in inspector.get_columns("arena_matches")}
+        if "state_json" not in cols:
+            with engine.begin() as conn:
+                conn.execute(text("ALTER TABLE arena_matches ADD COLUMN state_json TEXT"))
+    if "users" in inspector.get_table_names():
+        u_cols = {c["name"] for c in inspector.get_columns("users")}
+        with engine.begin() as conn:
+            if "leetcode_username" not in u_cols:
+                conn.execute(text("ALTER TABLE users ADD COLUMN leetcode_username VARCHAR(64)"))
+            if "coding_rating" not in u_cols:
+                conn.execute(text("ALTER TABLE users ADD COLUMN coding_rating INTEGER NOT NULL DEFAULT 1200"))
+            if "preferred_language" not in u_cols:
+                conn.execute(text("ALTER TABLE users ADD COLUMN preferred_language VARCHAR(24)"))
+
+
+_ensure_arena_state_column()
+
+# ---------------------------------------------------------------------------
+# Application factory
+# ---------------------------------------------------------------------------
+app = FastAPI(
+    title="God's Assylum API",
+    version="1.0.0",
+    docs_url="/api/docs" if not settings.is_production else None,
+    redoc_url="/api/redoc" if not settings.is_production else None,
+    openapi_url="/api/openapi.json" if not settings.is_production else None,
+)
+
+# ---------------------------------------------------------------------------
+# Rate limiter
+# ---------------------------------------------------------------------------
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+# ---------------------------------------------------------------------------
+# CORS
+# ---------------------------------------------------------------------------
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.allowed_origins_list,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+    allow_headers=["Content-Type", "X-CSRF-Token", "Authorization"],
+)
+
+# ---------------------------------------------------------------------------
+# Security headers middleware
+# ---------------------------------------------------------------------------
+app.add_middleware(SecurityHeadersMiddleware)
+
+# ---------------------------------------------------------------------------
+# Static files — serve avatars behind /api/uploads/avatars/{filename}
+# ---------------------------------------------------------------------------
+avatar_dir = settings.avatar_upload_dir
+os.makedirs(avatar_dir, exist_ok=True)
+app.mount("/api/uploads/avatars", StaticFiles(directory=avatar_dir), name="avatars")
+
+# Private chat media directory (NEVER mounted as public StaticFiles; served via authorized API)
+os.makedirs(settings.chat_upload_dir, exist_ok=True)
+# Private gallery media directory (NEVER mounted as public StaticFiles; served via authorized API)
+os.makedirs(settings.gallery_upload_dir, exist_ok=True)
+
+# ---------------------------------------------------------------------------
+# Routers
+# ---------------------------------------------------------------------------
+from app.routers import auth, admin, invitations, users, chat, ws, arena, multiplayer, leaderboard, gallery, code_battle  # noqa: E402
+
+app.include_router(auth.router)
+app.include_router(admin.router)
+app.include_router(invitations.router)
+app.include_router(users.router)
+app.include_router(chat.router)
+app.include_router(ws.router)
+app.include_router(arena.router)
+app.include_router(multiplayer.router)
+app.include_router(leaderboard.router)
+app.include_router(gallery.router)
+app.include_router(code_battle.router)
+
+
+# ---------------------------------------------------------------------------
+# Admin setup endpoint (first-run only)
+# ---------------------------------------------------------------------------
+from app.routers.setup import router as setup_router  # noqa: E402
+
+app.include_router(setup_router)
+
+
+# ---------------------------------------------------------------------------
+# Health check
+# ---------------------------------------------------------------------------
+@app.get("/api/health")
+async def health_check():
+    return {"status": "ok", "app": "God's Assylum"}

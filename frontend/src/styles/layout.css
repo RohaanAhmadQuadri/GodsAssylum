@@ -1,0 +1,32 @@
+/* ============================================================
+   GOD'S ASSYLUM — Main Layout Styles
+   ============================================================ */
+
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.layout-content {
+  flex: 1;
+  margin-left: var(--sidebar-width);
+  min-height: 100vh;
+  padding: var(--space-8);
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+@media (max-width: 768px) {
+  .layout-content {
+    margin-left: 0;
+    padding: var(--space-4);
+    padding-top: calc(var(--space-4) + 48px); /* space for mobile toggle */
+  }
+}
+
+@media (max-width: 480px) {
+  .layout-content {
+    padding: var(--space-3);
+    padding-top: calc(var(--space-3) + 48px);
+  }
+}

@@ -1,0 +1,93 @@
+/* ============================================================
+   GOD'S ASSYLUM — Game History & Analytics Styles
+   ============================================================ */
+
+.history-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.history-title {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-1);
+}
+
+.history-subtitle {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.history-filter-select {
+  max-width: 240px;
+}
+
+.history-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: var(--space-4);
+}
+
+.history-kpi-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.history-kpi-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.history-kpi-val {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.history-kpi-lbl {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.history-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+}
+
+.history-chart-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.history-chart-wrap {
+  width: 100%;
+  min-height: 220px;
+}
+
+@media (max-width: 900px) {
+  .history-charts-grid {
+    grid-template-columns: 1fr;
+  }
+}
