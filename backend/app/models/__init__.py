@@ -23,3 +23,9 @@ from app.models.code_golf import (  # noqa: F401
     CodeGolfProblem,
     CodeGolfSubmission,
 )
+from app.models.bug_hunter import (  # noqa: F401
+    BugHunterAttempt,
+    BugHunterChallenge,
+    BugHunterSubmission,
+    BugHunterUserStats,
+)

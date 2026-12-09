@@ -18,6 +18,7 @@ import {
   Sparkles,
   Clock,
   Code2,
+  Bug,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -29,6 +30,7 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import ArenaGameBoard, { ARENA_GAMES, getGameLabel } from '../components/arena/ArenaGameBoard';
 import CodeBattleArena from '../components/arena/CodeBattleArena';
 import CodeGolfArena from '../components/arena/CodeGolfArena';
+import BugHunterArena from '../components/arena/BugHunterArena';
 import '../styles/arena.css';
 
 const WIN_LINES = [
@@ -105,15 +107,19 @@ export default function ArenaPage() {
   const requestedGolfMatchId = searchParams.get('cg');
 
   const [mode, setMode] = useState(
-    requestedMode === 'code_battle' || requestedMode === 'code_golf' || requestedMode === 'practice'
+    requestedMode === 'code_battle' ||
+    requestedMode === 'code_golf' ||
+    requestedMode === 'bug_hunter' ||
+    requestedMode === 'practice'
       ? requestedMode
       : 'duel'
-  ); // 'duel' | 'practice' | 'code_battle' | 'code_golf'
+  ); // 'duel' | 'practice' | 'code_battle' | 'code_golf' | 'bug_hunter'
 
   useEffect(() => {
     if (
       requestedMode === 'code_battle' ||
       requestedMode === 'code_golf' ||
+      requestedMode === 'bug_hunter' ||
       requestedMode === 'practice' ||
       requestedMode === 'duel'
     ) {
@@ -443,6 +449,13 @@ export default function ArenaPage() {
           >
             <Sparkles size={15} /> Code Golf
           </button>
+          <button
+            type="button"
+            className={`arena-mode-btn ${mode === 'bug_hunter' ? 'active' : ''}`}
+            onClick={() => setMode('bug_hunter')}
+          >
+            <Bug size={15} /> Bug Hunter
+          </button>
         </div>
       </div>
 
@@ -458,6 +471,8 @@ export default function ArenaPage() {
           initialMatchId={requestedGolfMatchId}
           onReturnToArena={() => setMode('duel')}
         />
+      ) : mode === 'bug_hunter' ? (
+        <BugHunterArena />
       ) : mode === 'practice' ? (
         /* ── Solo Unranked Practice ── */
         <div className="arena-practice-layout">

@@ -98,7 +98,7 @@ os.makedirs(settings.gallery_upload_dir, exist_ok=True)
 # ---------------------------------------------------------------------------
 # Routers
 # ---------------------------------------------------------------------------
-from app.routers import auth, admin, invitations, users, chat, ws, arena, multiplayer, leaderboard, gallery, code_battle, code_golf  # noqa: E402
+from app.routers import auth, admin, invitations, users, chat, ws, arena, multiplayer, leaderboard, gallery, code_battle, code_golf, bug_hunter  # noqa: E402
 
 app.include_router(auth.router)
 app.include_router(admin.router)
@@ -112,6 +112,7 @@ app.include_router(leaderboard.router)
 app.include_router(gallery.router)
 app.include_router(code_battle.router)
 app.include_router(code_golf.router)
+app.include_router(bug_hunter.router)
 
 
 # ---------------------------------------------------------------------------

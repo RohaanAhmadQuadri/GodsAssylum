@@ -642,5 +642,44 @@ export const codeGolfAPI = {
   getLeaderboard: () => request('/api/code-golf/leaderboard'),
 };
 
+// ===========================================================================
+// Bug Hunter API (Phase 1 — Core Engine + Solo Hunt)
+// ===========================================================================
+export const bugHunterAPI = {
+  getMeta: () => request('/api/bug-hunter/meta'),
+
+  startSolo: ({ difficulty = 'Any', category = 'Any', language = 'python', challengeId = null } = {}) =>
+    request('/api/bug-hunter/solo', {
+      method: 'POST',
+      body: JSON.stringify({
+        difficulty,
+        category,
+        language,
+        challenge_id: challengeId,
+      }),
+    }),
+
+  getAttempt: (attemptId) => request(`/api/bug-hunter/attempts/${attemptId}`),
+
+  runSamples: (attemptId, { language, code }) =>
+    request(`/api/bug-hunter/attempts/${attemptId}/run`, {
+      method: 'POST',
+      body: JSON.stringify({ language, code }),
+    }),
+
+  requestHint: (attemptId) =>
+    request(`/api/bug-hunter/attempts/${attemptId}/hint`, {
+      method: 'POST',
+    }),
+
+  submitFix: (attemptId, { language, code }) =>
+    request(`/api/bug-hunter/attempts/${attemptId}/submit`, {
+      method: 'POST',
+      body: JSON.stringify({ language, code }),
+    }),
+
+  getMyStats: () => request('/api/bug-hunter/stats/me'),
+};
+
 export { ApiError };
 export default request;
