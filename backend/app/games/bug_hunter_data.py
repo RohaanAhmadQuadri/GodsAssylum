@@ -231,6 +231,408 @@ BUG_HUNTER_CATALOGUE: list[dict] = [
             {"input": [40], "expected": 102334155, "hidden": True},
         ],
     },
+    {
+        "slug": "bh-syntax-vowel-count",
+        "title": "Broken Vowel Counter",
+        "difficulty": "Easy",
+        "category": "Syntax Errors",
+        "description": "Count the number of lowercase vowels (`a, e, i, o, u`) in string `s`. A syntax error currently prevents it from running.",
+        "expected_behavior": "Return the count of characters in `s` that are one of `a`, `e`, `i`, `o`, `u` (case-insensitive).",
+        "function_name": "countVowels",
+        "param_types": ["string"],
+        "return_type": "int",
+        "broken_code": {
+            "python": "def countVowels(s):\n    count = 0\n    for ch in s.lower():\n        if ch in 'aeiou'\n            count += 1\n    return count\n",
+            "javascript": "function countVowels(s) {\n  let count = 0;\n  for (const ch of s.toLowerCase()) {\n    if ('aeiou'.includes(ch) {\n      count++;\n    }\n  }\n  return count;\n}\n",
+            "java": "class Solution {\n    public int countVowels(String s) {\n        int count = 0;\n        String lower = s.toLowerCase();\n        for (int i = 0; i < lower.length(); i++) {\n            char ch = lower.charAt(i);\n            if (\"aeiou\".indexOf(ch) >= 0) {\n                count++\n            }\n        }\n        return count;\n    }\n}\n",
+            "cpp": "#include <string>\n#include <cctype>\nusing namespace std;\nclass Solution {\npublic:\n    int countVowels(string s) {\n        int count = 0;\n        for (char c : s) {\n            char ch = (char)tolower((unsigned char)c);\n            if (ch=='a'||ch=='e'||ch=='i'||ch=='o'||ch=='u') {\n                count++\n            }\n        }\n        return count;\n    }\n};\n",
+        },
+        "reference_solution": {
+            "python": "def countVowels(s):\n    count = 0\n    for ch in s.lower():\n        if ch in 'aeiou':\n            count += 1\n    return count\n",
+            "javascript": "function countVowels(s) {\n  let count = 0;\n  for (const ch of s.toLowerCase()) {\n    if ('aeiou'.includes(ch)) {\n      count++;\n    }\n  }\n  return count;\n}\n",
+            "java": "class Solution {\n    public int countVowels(String s) {\n        int count = 0;\n        String lower = s.toLowerCase();\n        for (int i = 0; i < lower.length(); i++) {\n            char ch = lower.charAt(i);\n            if (\"aeiou\".indexOf(ch) >= 0) {\n                count++;\n            }\n        }\n        return count;\n    }\n}\n",
+            "cpp": "#include <string>\n#include <cctype>\nusing namespace std;\nclass Solution {\npublic:\n    int countVowels(string s) {\n        int count = 0;\n        for (char c : s) {\n            char ch = (char)tolower((unsigned char)c);\n            if (ch=='a'||ch=='e'||ch=='i'||ch=='o'||ch=='u') {\n                count++;\n            }\n        }\n        return count;\n    }\n};\n",
+        },
+        "bug_explanation": "A missing colon, closing parenthesis, or semicolon breaks parsing/compilation.",
+        "fix_explanation": "Add the missing syntax delimiter on the conditional/increment line.",
+        "hints": [
+            "Check the `if` statement and the `count++` line for missing punctuation.",
+            "Look at line 4 in Python/JS or line 8/11 in Java/C++.",
+        ],
+        "test_cases": [
+            {"input": ["Hello World"], "expected": 3, "hidden": False},
+            {"input": ["rhythm"], "expected": 0, "hidden": False},
+            {"input": ["AEIOU"], "expected": 5, "hidden": True},
+            {"input": [""], "expected": 0, "hidden": True},
+        ],
+    },
+    {
+        "slug": "bh-syntax-reverse-array",
+        "title": "Broken In-Place Reversal",
+        "difficulty": "Medium",
+        "category": "Syntax Errors",
+        "description": "Reverse the integer array `nums` in-place and return it. A syntax mistake in the swap loop stops execution.",
+        "expected_behavior": "Return `nums` with its elements in reverse order.",
+        "function_name": "reverseArray",
+        "param_types": ["int[]"],
+        "return_type": "int[]",
+        "broken_code": {
+            "python": "def reverseArray(nums):\n    l, r = 0, len(nums) - 1\n    while l < r\n        nums[l], nums[r] = nums[r], nums[l]\n        l += 1\n        r -= 1\n    return nums\n",
+            "javascript": "function reverseArray(nums) {\n  let l = 0, r = nums.length - 1;\n  while (l < r {\n    const tmp = nums[l];\n    nums[l] = nums[r];\n    nums[r] = tmp;\n    l++; r--;\n  }\n  return nums;\n}\n",
+            "java": "class Solution {\n    public int[] reverseArray(int[] nums) {\n        int l = 0, r = nums.length - 1;\n        while (l < r) {\n            int tmp = nums[l];\n            nums[l] = nums[r]\n            nums[r] = tmp;\n            l++; r--;\n        }\n        return nums;\n    }\n}\n",
+            "cpp": "#include <vector>\n#include <algorithm>\nusing namespace std;\nclass Solution {\npublic:\n    vector<int> reverseArray(vector<int>& nums) {\n        int l = 0, r = (int)nums.size() - 1;\n        while (l < r) {\n            swap(nums[l], nums[r])\n            l++; r--;\n        }\n        return nums;\n    }\n};\n",
+        },
+        "reference_solution": {
+            "python": "def reverseArray(nums):\n    l, r = 0, len(nums) - 1\n    while l < r:\n        nums[l], nums[r] = nums[r], nums[l]\n        l += 1\n        r -= 1\n    return nums\n",
+            "javascript": "function reverseArray(nums) {\n  let l = 0, r = nums.length - 1;\n  while (l < r) {\n    const tmp = nums[l];\n    nums[l] = nums[r];\n    nums[r] = tmp;\n    l++; r--;\n  }\n  return nums;\n}\n",
+            "java": "class Solution {\n    public int[] reverseArray(int[] nums) {\n        int l = 0, r = nums.length - 1;\n        while (l < r) {\n            int tmp = nums[l];\n            nums[l] = nums[r];\n            nums[r] = tmp;\n            l++; r--;\n        }\n        return nums;\n    }\n}\n",
+            "cpp": "#include <vector>\n#include <algorithm>\nusing namespace std;\nclass Solution {\npublic:\n    vector<int> reverseArray(vector<int>& nums) {\n        int l = 0, r = (int)nums.size() - 1;\n        while (l < r) {\n            swap(nums[l], nums[r]);\n            l++; r--;\n        }\n        return nums;\n    }\n};\n",
+        },
+        "bug_explanation": "A missing delimiter in the `while` header or swap statement causes a syntax error.",
+        "fix_explanation": "Insert the missing `:`, `)`, or `;`.",
+        "hints": [
+            "Inspect the `while` condition and the swap lines inside the loop.",
+        ],
+        "test_cases": [
+            {"input": [[1, 2, 3, 4]], "expected": [4, 3, 2, 1], "hidden": False},
+            {"input": [[5]], "expected": [5], "hidden": True},
+            {"input": [[]], "expected": [], "hidden": True},
+        ],
+    },
+    {
+        "slug": "bh-logical-count-positives",
+        "title": "Zero Included as Positive",
+        "difficulty": "Easy",
+        "category": "Logical Errors",
+        "description": "Return how many strictly positive integers (`> 0`) appear in `nums`. Currently `0` is miscounted.",
+        "expected_behavior": "Count elements strictly greater than `0`.",
+        "function_name": "countPositives",
+        "param_types": ["int[]"],
+        "return_type": "int",
+        "broken_code": {
+            "python": "def countPositives(nums):\n    count = 0\n    for x in nums:\n        if x >= 0:\n            count += 1\n    return count\n",
+            "javascript": "function countPositives(nums) {\n  let count = 0;\n  for (const x of nums) {\n    if (x >= 0) count++;\n  }\n  return count;\n}\n",
+            "java": "class Solution {\n    public int countPositives(int[] nums) {\n        int count = 0;\n        for (int x : nums) {\n            if (x >= 0) count++;\n        }\n        return count;\n    }\n}\n",
+            "cpp": "#include <vector>\nusing namespace std;\nclass Solution {\npublic:\n    int countPositives(vector<int>& nums) {\n        int count = 0;\n        for (int x : nums) {\n            if (x >= 0) count++;\n        }\n        return count;\n    }\n};\n",
+        },
+        "reference_solution": {
+            "python": "def countPositives(nums):\n    count = 0\n    for x in nums:\n        if x > 0:\n            count += 1\n    return count\n",
+            "javascript": "function countPositives(nums) {\n  let count = 0;\n  for (const x of nums) {\n    if (x > 0) count++;\n  }\n  return count;\n}\n",
+            "java": "class Solution {\n    public int countPositives(int[] nums) {\n        int count = 0;\n        for (int x : nums) {\n            if (x > 0) count++;\n        }\n        return count;\n    }\n}\n",
+            "cpp": "#include <vector>\nusing namespace std;\nclass Solution {\npublic:\n    int countPositives(vector<int>& nums) {\n        int count = 0;\n        for (int x : nums) {\n            if (x > 0) count++;\n        }\n        return count;\n    }\n};\n",
+        },
+        "bug_explanation": "The comparison `x >= 0` treats `0` as positive instead of using `x > 0`.",
+        "fix_explanation": "Change `x >= 0` to `x > 0`.",
+        "hints": [
+            "Is `0` strictly positive?",
+            "Check the comparison operator in the loop.",
+        ],
+        "test_cases": [
+            {"input": [[-2, 0, 3, 5]], "expected": 2, "hidden": False},
+            {"input": [[0, 0, -1]], "expected": 0, "hidden": True},
+            {"input": [[]], "expected": 0, "hidden": True},
+        ],
+    },
+    {
+        "slug": "bh-logical-second-largest",
+        "title": "Duplicate-Blind Runner-Up",
+        "difficulty": "Medium",
+        "category": "Logical Errors",
+        "description": "Return the second largest *distinct* integer in `nums`, or `-1` if fewer than 2 distinct values exist.",
+        "expected_behavior": "Return the second greatest distinct value in `nums`, or `-1` if all elements are equal or `len(nums) < 2`.",
+        "function_name": "secondLargest",
+        "param_types": ["int[]"],
+        "return_type": "int",
+        "broken_code": {
+            "python": "def secondLargest(nums):\n    if len(nums) < 2:\n        return -1\n    first = second = float('-inf')\n    for x in nums:\n        if x >= first:\n            second = first\n            first = x\n        elif x > second:\n            second = x\n    return -1 if second == float('-inf') else second\n",
+            "javascript": "function secondLargest(nums) {\n  if (nums.length < 2) return -1;\n  let first = -Infinity, second = -Infinity;\n  for (const x of nums) {\n    if (x >= first) {\n      second = first;\n      first = x;\n    } else if (x > second) {\n      second = x;\n    }\n  }\n  return second === -Infinity ? -1 : second;\n}\n",
+            "java": "class Solution {\n    public int secondLargest(int[] nums) {\n        if (nums.length < 2) return -1;\n        long first = Long.MIN_VALUE, second = Long.MIN_VALUE;\n        for (int x : nums) {\n            if (x >= first) {\n                second = first;\n                first = x;\n            } else if (x > second) {\n                second = x;\n            }\n        }\n        return second == Long.MIN_VALUE ? -1 : (int) second;\n    }\n}\n",
+            "cpp": "#include <vector>\n#include <climits>\nusing namespace std;\nclass Solution {\npublic:\n    int secondLargest(vector<int>& nums) {\n        if (nums.size() < 2) return -1;\n        long long first = LLONG_MIN, second = LLONG_MIN;\n        for (int x : nums) {\n            if (x >= first) {\n                second = first;\n                first = x;\n            } else if (x > second) {\n                second = x;\n            }\n        }\n        return second == LLONG_MIN ? -1 : (int)second;\n    }\n};\n",
+        },
+        "reference_solution": {
+            "python": "def secondLargest(nums):\n    if len(nums) < 2:\n        return -1\n    first = second = float('-inf')\n    for x in nums:\n        if x > first:\n            second = first\n            first = x\n        elif first > x > second:\n            second = x\n    return -1 if second == float('-inf') else second\n",
+            "javascript": "function secondLargest(nums) {\n  if (nums.length < 2) return -1;\n  let first = -Infinity, second = -Infinity;\n  for (const x of nums) {\n    if (x > first) {\n      second = first;\n      first = x;\n    } else if (x < first && x > second) {\n      second = x;\n    }\n  }\n  return second === -Infinity ? -1 : second;\n}\n",
+            "java": "class Solution {\n    public int secondLargest(int[] nums) {\n        if (nums.length < 2) return -1;\n        long first = Long.MIN_VALUE, second = Long.MIN_VALUE;\n        for (int x : nums) {\n            if (x > first) {\n                second = first;\n                first = x;\n            } else if (x < first && x > second) {\n                second = x;\n            }\n        }\n        return second == Long.MIN_VALUE ? -1 : (int) second;\n    }\n}\n",
+            "cpp": "#include <vector>\n#include <climits>\nusing namespace std;\nclass Solution {\npublic:\n    int secondLargest(vector<int>& nums) {\n        if (nums.size() < 2) return -1;\n        long long first = LLONG_MIN, second = LLONG_MIN;\n        for (int x : nums) {\n            if (x > first) {\n                second = first;\n                first = x;\n            } else if (x < first && x > second) {\n                second = x;\n            }\n        }\n        return second == LLONG_MIN ? -1 : (int)second;\n    }\n};\n",
+        },
+        "bug_explanation": "Using `x >= first` shifts `first` into `second` when encountering duplicate maximums, returning the maximum itself instead of the second distinct value.",
+        "fix_explanation": "Use strict inequality `x > first` and ensure `x < first && x > second` in the `elif` branch.",
+        "hints": [
+            "Trace `[5, 5, 3]` through `if x >= first`.",
+            "Only promote `first` to `second` when `x` is strictly greater than `first`.",
+        ],
+        "test_cases": [
+            {"input": [[12, 35, 1, 10, 34]], "expected": 34, "hidden": False},
+            {"input": [[5, 5, 3]], "expected": 3, "hidden": True},
+            {"input": [[7, 7, 7]], "expected": -1, "hidden": True},
+        ],
+    },
+    {
+        "slug": "bh-runtime-char-at",
+        "title": "Unguarded First Char Code",
+        "difficulty": "Easy",
+        "category": "Runtime Errors",
+        "description": "Return the ASCII/Unicode code point of the first character in `s`, or `-1` if `s` is empty.",
+        "expected_behavior": "Return `ord(s[0])` for non-empty `s`, and `-1` when `s == \"\"`.",
+        "function_name": "firstCharCode",
+        "param_types": ["string"],
+        "return_type": "int",
+        "broken_code": {
+            "python": "def firstCharCode(s):\n    return ord(s[0])\n",
+            "javascript": "function firstCharCode(s) {\n  if (s.length === 0) return s[0].charCodeAt(0);\n  return s.charCodeAt(0);\n}\n",
+            "java": "class Solution {\n    public int firstCharCode(String s) {\n        return (int) s.charAt(0);\n    }\n}\n",
+            "cpp": "#include <string>\nusing namespace std;\nclass Solution {\npublic:\n    int firstCharCode(string s) {\n        return (int)(unsigned char)s.at(0);\n    }\n};\n",
+        },
+        "reference_solution": {
+            "python": "def firstCharCode(s):\n    if not s:\n        return -1\n    return ord(s[0])\n",
+            "javascript": "function firstCharCode(s) {\n  if (s.length === 0) return -1;\n  return s.charCodeAt(0);\n}\n",
+            "java": "class Solution {\n    public int firstCharCode(String s) {\n        if (s.isEmpty()) return -1;\n        return (int) s.charAt(0);\n    }\n}\n",
+            "cpp": "#include <string>\nusing namespace std;\nclass Solution {\npublic:\n    int firstCharCode(string s) {\n        if (s.empty()) return -1;\n        return (int)(unsigned char)s.at(0);\n    }\n};\n",
+        },
+        "bug_explanation": "Indexing character `0` on an empty string throws IndexError / TypeError / StringIndexOutOfBoundsException / std::out_of_range.",
+        "fix_explanation": "Check for an empty string first and return `-1`.",
+        "hints": [
+            "What happens when `s` is `\"\"`?",
+        ],
+        "test_cases": [
+            {"input": ["Alpha"], "expected": 65, "hidden": False},
+            {"input": [""], "expected": -1, "hidden": True},
+            {"input": ["z"], "expected": 122, "hidden": True},
+        ],
+    },
+    {
+        "slug": "bh-runtime-list-pop",
+        "title": "Out-of-Bounds Kth Element",
+        "difficulty": "Medium",
+        "category": "Runtime Errors",
+        "description": "Return `nums[k]` if `0 <= k < len(nums)`, otherwise return `-1`. Currently out-of-range indices crash.",
+        "expected_behavior": "Safely return `nums[k]` when `k` is in bounds, or `-1` if `k < 0` or `k >= len(nums)`.",
+        "function_name": "safeGet",
+        "param_types": ["int[]", "int"],
+        "return_type": "int",
+        "broken_code": {
+            "python": "def safeGet(nums, k):\n    if k < len(nums):\n        return nums[k]\n    return -1\n",
+            "javascript": "function safeGet(nums, k) {\n  if (k < 0 || k >= nums.length) {\n    return nums[k].toFixed(0);\n  }\n  return nums[k];\n}\n",
+            "java": "class Solution {\n    public int safeGet(int[] nums, int k) {\n        if (k < nums.length) return nums[k];\n        return -1;\n    }\n}\n",
+            "cpp": "#include <vector>\nusing namespace std;\nclass Solution {\npublic:\n    int safeGet(vector<int>& nums, int k) {\n        if (k < (int)nums.size()) return nums.at(k);\n        return -1;\n    }\n};\n",
+        },
+        "reference_solution": {
+            "python": "def safeGet(nums, k):\n    if 0 <= k < len(nums):\n        return nums[k]\n    return -1\n",
+            "javascript": "function safeGet(nums, k) {\n  if (k < 0 || k >= nums.length) return -1;\n  return nums[k];\n}\n",
+            "java": "class Solution {\n    public int safeGet(int[] nums, int k) {\n        if (k < 0 || k >= nums.length) return -1;\n        return nums[k];\n    }\n}\n",
+            "cpp": "#include <vector>\nusing namespace std;\nclass Solution {\npublic:\n    int safeGet(vector<int>& nums, int k) {\n        if (k < 0 || k >= (int)nums.size()) return -1;\n        return nums[k];\n    }\n};\n",
+        },
+        "bug_explanation": "Negative `k` (or accessing `nums[k]` in the error branch) causes an out-of-bounds / wrong-element failure.",
+        "fix_explanation": "Check both `k >= 0` and `k < len(nums)`, returning `-1` otherwise.",
+        "hints": [
+            "What happens when `k` is negative, like `-1` or `-10`?",
+        ],
+        "test_cases": [
+            {"input": [[10, 20, 30], 1], "expected": 20, "hidden": False},
+            {"input": [[10, 20, 30], -1], "expected": -1, "hidden": True},
+            {"input": [[10, 20, 30], 5], "expected": -1, "hidden": True},
+        ],
+    },
+    {
+        "slug": "bh-edge-anagram",
+        "title": "Set-Only Anagram Trap",
+        "difficulty": "Easy",
+        "category": "Edge-Case Errors",
+        "description": "Check whether strings `a` and `b` are exact anagrams of each other. Comparing only unique characters fails on repeated letters.",
+        "expected_behavior": "Return `true` iff `a` and `b` have the exact same character frequencies.",
+        "function_name": "isAnagram",
+        "param_types": ["string", "string"],
+        "return_type": "bool",
+        "broken_code": {
+            "python": "def isAnagram(a, b):\n    return set(a) == set(b)\n",
+            "javascript": "function isAnagram(a, b) {\n  const sa = [...new Set(a)].sort().join('');\n  const sb = [...new Set(b)].sort().join('');\n  return sa === sb;\n}\n",
+            "java": "import java.util.*;\nclass Solution {\n    public boolean isAnagram(String a, String b) {\n        Set<Character> sa = new HashSet<>();\n        Set<Character> sb = new HashSet<>();\n        for (char c : a.toCharArray()) sa.add(c);\n        for (char c : b.toCharArray()) sb.add(c);\n        return sa.equals(sb);\n    }\n}\n",
+            "cpp": "#include <string>\n#include <set>\nusing namespace std;\nclass Solution {\npublic:\n    bool isAnagram(string a, string b) {\n        set<char> sa(a.begin(), a.end());\n        set<char> sb(b.begin(), b.end());\n        return sa == sb;\n    }\n};\n",
+        },
+        "reference_solution": {
+            "python": "def isAnagram(a, b):\n    return sorted(a) == sorted(b)\n",
+            "javascript": "function isAnagram(a, b) {\n  if (a.length !== b.length) return false;\n  return a.split('').sort().join('') === b.split('').sort().join('');\n}\n",
+            "java": "import java.util.*;\nclass Solution {\n    public boolean isAnagram(String a, String b) {\n        if (a.length() != b.length()) return false;\n        char[] ca = a.toCharArray();\n        char[] cb = b.toCharArray();\n        Arrays.sort(ca);\n        Arrays.sort(cb);\n        return Arrays.equals(ca, cb);\n    }\n}\n",
+            "cpp": "#include <string>\n#include <algorithm>\nusing namespace std;\nclass Solution {\npublic:\n    bool isAnagram(string a, string b) {\n        if (a.size() != b.size()) return false;\n        sort(a.begin(), a.end());\n        sort(b.begin(), b.end());\n        return a == b;\n    }\n};\n",
+        },
+        "bug_explanation": "Using a `Set` discards character counts, so `\"aab\"` and `\"abb\"` falsely compare equal.",
+        "fix_explanation": "Sort both strings (or count frequencies) and verify their lengths and sorted characters match.",
+        "hints": [
+            "Try inputs `\"aab\"` and `\"abb\"`.",
+            "Compare sorted characters or frequency maps instead of sets.",
+        ],
+        "test_cases": [
+            {"input": ["listen", "silent"], "expected": True, "hidden": False},
+            {"input": ["aab", "abb"], "expected": False, "hidden": False},
+            {"input": ["", ""], "expected": True, "hidden": True},
+            {"input": ["a", "ab"], "expected": False, "hidden": True},
+        ],
+    },
+    {
+        "slug": "bh-edge-unique-sorted-count",
+        "title": "Empty-Array Unique Counter",
+        "difficulty": "Hard",
+        "category": "Edge-Case Errors",
+        "description": "Given a sorted integer array `nums`, return the number of unique values. It fails on empty arrays.",
+        "expected_behavior": "Return the count of distinct integers in sorted `nums` (`0` if empty).",
+        "function_name": "countUnique",
+        "param_types": ["int[]"],
+        "return_type": "int",
+        "broken_code": {
+            "python": "def countUnique(nums):\n    count = 1\n    for i in range(1, len(nums)):\n        if nums[i] != nums[i - 1]:\n            count += 1\n    return count\n",
+            "javascript": "function countUnique(nums) {\n  let count = 1;\n  for (let i = 1; i < nums.length; i++) {\n    if (nums[i] !== nums[i - 1]) count++;\n  }\n  return count;\n}\n",
+            "java": "class Solution {\n    public int countUnique(int[] nums) {\n        int count = 1;\n        for (int i = 1; i < nums.length; i++) {\n            if (nums[i] != nums[i - 1]) count++;\n        }\n        return count;\n    }\n}\n",
+            "cpp": "#include <vector>\nusing namespace std;\nclass Solution {\npublic:\n    int countUnique(vector<int>& nums) {\n        int count = 1;\n        for (int i = 1; i < (int)nums.size(); i++) {\n            if (nums[i] != nums[i - 1]) count++;\n        }\n        return count;\n    }\n};\n",
+        },
+        "reference_solution": {
+            "python": "def countUnique(nums):\n    if not nums:\n        return 0\n    count = 1\n    for i in range(1, len(nums)):\n        if nums[i] != nums[i - 1]:\n            count += 1\n    return count\n",
+            "javascript": "function countUnique(nums) {\n  if (nums.length === 0) return 0;\n  let count = 1;\n  for (let i = 1; i < nums.length; i++) {\n    if (nums[i] !== nums[i - 1]) count++;\n  }\n  return count;\n}\n",
+            "java": "class Solution {\n    public int countUnique(int[] nums) {\n        if (nums.length == 0) return 0;\n        int count = 1;\n        for (int i = 1; i < nums.length; i++) {\n            if (nums[i] != nums[i - 1]) count++;\n        }\n        return count;\n    }\n}\n",
+            "cpp": "#include <vector>\nusing namespace std;\nclass Solution {\npublic:\n    int countUnique(vector<int>& nums) {\n        if (nums.empty()) return 0;\n        int count = 1;\n        for (int i = 1; i < (int)nums.size(); i++) {\n            if (nums[i] != nums[i - 1]) count++;\n        }\n        return count;\n    }\n};\n",
+        },
+        "bug_explanation": "`count` is initialized to `1`, so an empty array `[]` returns `1` instead of `0`.",
+        "fix_explanation": "Return `0` immediately when `nums` is empty.",
+        "hints": [
+            "What does `countUnique([])` return right now?",
+        ],
+        "test_cases": [
+            {"input": [[1, 1, 2, 3, 3]], "expected": 3, "hidden": False},
+            {"input": [[]], "expected": 0, "hidden": True},
+            {"input": [[9, 9, 9]], "expected": 1, "hidden": True},
+        ],
+    },
+    {
+        "slug": "bh-algo-two-sum-sorted",
+        "title": "Self-Pairing Two-Pointer",
+        "difficulty": "Medium",
+        "category": "Algorithm Errors",
+        "description": "Given a sorted array `nums` and `target`, return `true` if two *distinct* indices `i != j` have `nums[i] + nums[j] == target`.",
+        "expected_behavior": "Return `true` iff two different elements in sorted `nums` sum to `target`.",
+        "function_name": "hasPairSum",
+        "param_types": ["int[]", "int"],
+        "return_type": "bool",
+        "broken_code": {
+            "python": "def hasPairSum(nums, target):\n    l, r = 0, len(nums) - 1\n    while l <= r:\n        s = nums[l] + nums[r]\n        if s == target:\n            return True\n        elif s < target:\n            l += 1\n        else:\n            r -= 1\n    return False\n",
+            "javascript": "function hasPairSum(nums, target) {\n  let l = 0, r = nums.length - 1;\n  while (l <= r) {\n    const s = nums[l] + nums[r];\n    if (s === target) return true;\n    if (s < target) l++;\n    else r--;\n  }\n  return false;\n}\n",
+            "java": "class Solution {\n    public boolean hasPairSum(int[] nums, int target) {\n        int l = 0, r = nums.length - 1;\n        while (l <= r) {\n            int s = nums[l] + nums[r];\n            if (s == target) return true;\n            if (s < target) l++;\n            else r--;\n        }\n        return false;\n    }\n}\n",
+            "cpp": "#include <vector>\nusing namespace std;\nclass Solution {\npublic:\n    bool hasPairSum(vector<int>& nums, int target) {\n        int l = 0, r = (int)nums.size() - 1;\n        while (l <= r) {\n            int s = nums[l] + nums[r];\n            if (s == target) return true;\n            if (s < target) l++;\n            else r--;\n        }\n        return false;\n    }\n};\n",
+        },
+        "reference_solution": {
+            "python": "def hasPairSum(nums, target):\n    l, r = 0, len(nums) - 1\n    while l < r:\n        s = nums[l] + nums[r]\n        if s == target:\n            return True\n        elif s < target:\n            l += 1\n        else:\n            r -= 1\n    return False\n",
+            "javascript": "function hasPairSum(nums, target) {\n  let l = 0, r = nums.length - 1;\n  while (l < r) {\n    const s = nums[l] + nums[r];\n    if (s === target) return true;\n    if (s < target) l++;\n    else r--;\n  }\n  return false;\n}\n",
+            "java": "class Solution {\n    public boolean hasPairSum(int[] nums, int target) {\n        int l = 0, r = nums.length - 1;\n        while (l < r) {\n            int s = nums[l] + nums[r];\n            if (s == target) return true;\n            if (s < target) l++;\n            else r--;\n        }\n        return false;\n    }\n}\n",
+            "cpp": "#include <vector>\nusing namespace std;\nclass Solution {\npublic:\n    bool hasPairSum(vector<int>& nums, int target) {\n        int l = 0, r = (int)nums.size() - 1;\n        while (l < r) {\n            int s = nums[l] + nums[r];\n            if (s == target) return true;\n            if (s < target) l++;\n            else r--;\n        }\n        return false;\n    }\n};\n",
+        },
+        "bug_explanation": "`while l <= r` allows `l == r`, pairing a single element with itself (e.g. `[5]` with target `10`).",
+        "fix_explanation": "Change the loop condition to `l < r`.",
+        "hints": [
+            "What happens when `nums = [5]` and `target = 10`?",
+        ],
+        "test_cases": [
+            {"input": [[1, 2, 4, 7], 6], "expected": True, "hidden": False},
+            {"input": [[5], 10], "expected": False, "hidden": False},
+            {"input": [[2, 3, 6], 12], "expected": False, "hidden": True},
+        ],
+    },
+    {
+        "slug": "bh-algo-kadane-max",
+        "title": "Negative-Broken Kadane",
+        "difficulty": "Hard",
+        "category": "Algorithm Errors",
+        "description": "Return the maximum sum of any non-empty contiguous subarray in `nums`. Currently all-negative arrays return `0`.",
+        "expected_behavior": "Return the maximum contiguous subarray sum (at least 1 element).",
+        "function_name": "maxSubarray",
+        "param_types": ["int[]"],
+        "return_type": "int",
+        "broken_code": {
+            "python": "def maxSubarray(nums):\n    best = 0\n    cur = 0\n    for x in nums:\n        cur = max(0, cur + x)\n        best = max(best, cur)\n    return best\n",
+            "javascript": "function maxSubarray(nums) {\n  let best = 0, cur = 0;\n  for (const x of nums) {\n    cur = Math.max(0, cur + x);\n    best = Math.max(best, cur);\n  }\n  return best;\n}\n",
+            "java": "class Solution {\n    public int maxSubarray(int[] nums) {\n        int best = 0, cur = 0;\n        for (int x : nums) {\n            cur = Math.max(0, cur + x);\n            best = Math.max(best, cur);\n        }\n        return best;\n    }\n}\n",
+            "cpp": "#include <vector>\n#include <algorithm>\nusing namespace std;\nclass Solution {\npublic:\n    int maxSubarray(vector<int>& nums) {\n        int best = 0, cur = 0;\n        for (int x : nums) {\n            cur = max(0, cur + x);\n            best = max(best, cur);\n        }\n        return best;\n    }\n};\n",
+        },
+        "reference_solution": {
+            "python": "def maxSubarray(nums):\n    best = cur = nums[0]\n    for x in nums[1:]:\n        cur = max(x, cur + x)\n        best = max(best, cur)\n    return best\n",
+            "javascript": "function maxSubarray(nums) {\n  let best = nums[0], cur = nums[0];\n  for (let i = 1; i < nums.length; i++) {\n    cur = Math.max(nums[i], cur + nums[i]);\n    best = Math.max(best, cur);\n  }\n  return best;\n}\n",
+            "java": "class Solution {\n    public int maxSubarray(int[] nums) {\n        int best = nums[0], cur = nums[0];\n        for (int i = 1; i < nums.length; i++) {\n            cur = Math.max(nums[i], cur + nums[i]);\n            best = Math.max(best, cur);\n        }\n        return best;\n    }\n}\n",
+            "cpp": "#include <vector>\n#include <algorithm>\nusing namespace std;\nclass Solution {\npublic:\n    int maxSubarray(vector<int>& nums) {\n        int best = nums[0], cur = nums[0];\n        for (int i = 1; i < (int)nums.size(); i++) {\n            cur = max(nums[i], cur + nums[i]);\n            best = max(best, cur);\n        }\n        return best;\n    }\n};\n",
+        },
+        "bug_explanation": "Clamping `cur` and `best` at `0` allows an empty subarray, which wrongly returns `0` when every element is negative.",
+        "fix_explanation": "Initialize `best = cur = nums[0]` and transition with `cur = max(x, cur + x)`.",
+        "hints": [
+            "What should `maxSubarray([-5, -2, -8])` return?",
+        ],
+        "test_cases": [
+            {"input": [[-2, 1, -3, 4, -1, 2, 1, -5, 4]], "expected": 6, "hidden": False},
+            {"input": [[-5, -2, -8]], "expected": -2, "hidden": True},
+            {"input": [[-1]], "expected": -1, "hidden": True},
+        ],
+    },
+    {
+        "slug": "bh-mem-climb-stairs",
+        "title": "Exponential Staircase Recursion",
+        "difficulty": "Medium",
+        "category": "Memory and Resource Errors",
+        "description": "Count the number of distinct ways to climb `n` stairs taking 1 or 2 steps at a time. Naive recursion times out for `n = 40`.",
+        "expected_behavior": "Return the number of distinct 1/2-step combinations summing to `n` in O(n) time.",
+        "function_name": "climbStairs",
+        "param_types": ["int"],
+        "return_type": "int",
+        "broken_code": {
+            "python": "def climbStairs(n):\n    if n <= 2:\n        return max(1, n)\n    return climbStairs(n - 1) + climbStairs(n - 2)\n",
+            "javascript": "function climbStairs(n) {\n  if (n <= 2) return Math.max(1, n);\n  return climbStairs(n - 1) + climbStairs(n - 2);\n}\n",
+            "java": "class Solution {\n    public int climbStairs(int n) {\n        if (n <= 2) return Math.max(1, n);\n        return climbStairs(n - 1) + climbStairs(n - 2);\n    }\n}\n",
+            "cpp": "class Solution {\npublic:\n    int climbStairs(int n) {\n        if (n <= 2) return n < 1 ? 1 : n;\n        return climbStairs(n - 1) + climbStairs(n - 2);\n    }\n};\n",
+        },
+        "reference_solution": {
+            "python": "def climbStairs(n):\n    if n <= 1:\n        return 1\n    a, b = 1, 1\n    for _ in range(2, n + 1):\n        a, b = b, a + b\n    return b\n",
+            "javascript": "function climbStairs(n) {\n  if (n <= 1) return 1;\n  let a = 1, b = 1;\n  for (let i = 2; i <= n; i++) {\n    const next = a + b;\n    a = b;\n    b = next;\n  }\n  return b;\n}\n",
+            "java": "class Solution {\n    public int climbStairs(int n) {\n        if (n <= 1) return 1;\n        int a = 1, b = 1;\n        for (int i = 2; i <= n; i++) {\n            int next = a + b;\n            a = b;\n            b = next;\n        }\n        return b;\n    }\n}\n",
+            "cpp": "class Solution {\npublic:\n    int climbStairs(int n) {\n        if (n <= 1) return 1;\n        int a = 1, b = 1;\n        for (int i = 2; i <= n; i++) {\n            int next = a + b;\n            a = b;\n            b = next;\n        }\n        return b;\n    }\n};\n",
+        },
+        "bug_explanation": "Unmemoized recursion takes O(2^n) time and exhausts the execution budget on `n = 40`.",
+        "fix_explanation": "Replace recursion with an iterative O(n) rolling loop.",
+        "hints": [
+            "Each step only depends on the previous two totals.",
+        ],
+        "test_cases": [
+            {"input": [5], "expected": 8, "hidden": False},
+            {"input": [1], "expected": 1, "hidden": True},
+            {"input": [44], "expected": 1134903170, "hidden": True},
+        ],
+    },
+    {
+        "slug": "bh-mem-tribonacci-steps",
+        "title": "Exponential 3-Step Hop",
+        "difficulty": "Hard",
+        "category": "Memory and Resource Errors",
+        "description": "Count the ways to reach step `n` taking 1, 2, or 3 steps at a time (`ways(0)=1, ways(1)=1, ways(2)=2`). Naive O(3^n) recursion times out on `n = 33`.",
+        "expected_behavior": "Compute `ways(n)` in O(n) time and O(1) space.",
+        "function_name": "countWays",
+        "param_types": ["int"],
+        "return_type": "int",
+        "broken_code": {
+            "python": "def countWays(n):\n    if n == 0 or n == 1:\n        return 1\n    if n == 2:\n        return 2\n    return countWays(n - 1) + countWays(n - 2) + countWays(n - 3)\n",
+            "javascript": "function countWays(n) {\n  if (n <= 1) return 1;\n  if (n === 2) return 2;\n  return countWays(n - 1) + countWays(n - 2) + countWays(n - 3);\n}\n",
+            "java": "class Solution {\n    public int countWays(int n) {\n        if (n <= 1) return 1;\n        if (n == 2) return 2;\n        return countWays(n - 1) + countWays(n - 2) + countWays(n - 3);\n    }\n}\n",
+            "cpp": "class Solution {\npublic:\n    int countWays(int n) {\n        if (n <= 1) return 1;\n        if (n == 2) return 2;\n        return countWays(n - 1) + countWays(n - 2) + countWays(n - 3);\n    }\n};\n",
+        },
+        "reference_solution": {
+            "python": "def countWays(n):\n    if n <= 1:\n        return 1\n    if n == 2:\n        return 2\n    a, b, c = 1, 1, 2\n    for _ in range(3, n + 1):\n        a, b, c = b, c, a + b + c\n    return c\n",
+            "javascript": "function countWays(n) {\n  if (n <= 1) return 1;\n  if (n === 2) return 2;\n  let a = 1, b = 1, c = 2;\n  for (let i = 3; i <= n; i++) {\n    const next = a + b + c;\n    a = b; b = c; c = next;\n  }\n  return c;\n}\n",
+            "java": "class Solution {\n    public int countWays(int n) {\n        if (n <= 1) return 1;\n        if (n == 2) return 2;\n        int a = 1, b = 1, c = 2;\n        for (int i = 3; i <= n; i++) {\n            int next = a + b + c;\n            a = b; b = c; c = next;\n        }\n        return c;\n    }\n}\n",
+            "cpp": "class Solution {\npublic:\n    int countWays(int n) {\n        if (n <= 1) return 1;\n        if (n == 2) return 2;\n        int a = 1, b = 1, c = 2;\n        for (int i = 3; i <= n; i++) {\n            int next = a + b + c;\n            a = b; b = c; c = next;\n        }\n        return c;\n    }\n};\n",
+        },
+        "bug_explanation": "Unmemoized 3-way recursion takes O(3^n) time and times out on `n = 33`.",
+        "fix_explanation": "Use three rolling variables `a, b, c` in a single loop.",
+        "hints": [
+            "Maintain the last 3 values iteratively instead of branching recursively.",
+        ],
+        "test_cases": [
+            {"input": [4], "expected": 7, "hidden": False},
+            {"input": [0], "expected": 1, "hidden": True},
+            {"input": [35], "expected": 1132436852, "hidden": True},
+        ],
+    },
 ]
 
 # ---------------------------------------------------------------------------
@@ -498,6 +900,294 @@ BOSS_HUNT_CATALOGUE: list[dict] = [
             {"input": [[-5, -2, -3, -4], 2], "expected": -5, "hidden": True},
             {"input": [[4, 2], 0], "expected": 0, "hidden": True},
             {"input": [[1, 2], 5], "expected": 0, "hidden": True},
+        ],
+    },
+    {
+        "slug": "boss-bracket-depth-scorer",
+        "title": "Boss: Broken Bracket Depth Scorer",
+        "difficulty": "Medium",
+        "category": "Edge-Case Errors",
+        "description": (
+            "Compute the nesting score of a parentheses string `s`: each matched pair `()` contributes `depth` points (where top-level `()` has depth `1`), "
+            "and invalid/unbalanced strings must return `-1`. Empty string `\"\"` scores `0`. "
+            "There are 3 bugs: wrong empty handling, ignoring negative depth underflow, and forgetting to check leftover unclosed `(`."
+        ),
+        "expected_behavior": "Return `0` for `\"\"`, `-1` if `s` is unbalanced, otherwise sum the nesting depth at each `)`.",
+        "function_name": "bracketScore",
+        "param_types": ["string"],
+        "return_type": "int",
+        "broken_code": {
+            "python": (
+                "def bracketScore(s):\n"
+                "    # Bug 1: returns -1 for empty string\n"
+                "    if not s:\n"
+                "        return -1\n"
+                "    depth = 0\n"
+                "    score = 0\n"
+                "    for ch in s:\n"
+                "        if ch == '(':\n"
+                "            depth += 1\n"
+                "        elif ch == ')':\n"
+                "            # Bug 2: does not reject depth == 0 before decrementing\n"
+                "            score += depth\n"
+                "            depth -= 1\n"
+                "    # Bug 3: forgets to verify depth == 0 at end\n"
+                "    return score\n"
+            ),
+            "javascript": (
+                "function bracketScore(s) {\n"
+                "  if (!s) return -1;\n"
+                "  let depth = 0, score = 0;\n"
+                "  for (const ch of s) {\n"
+                "    if (ch === '(') depth++;\n"
+                "    else if (ch === ')') {\n"
+                "      score += depth;\n"
+                "      depth--;\n"
+                "    }\n"
+                "  }\n"
+                "  return score;\n"
+                "}\n"
+            ),
+            "java": (
+                "class Solution {\n"
+                "    public int bracketScore(String s) {\n"
+                "        if (s.isEmpty()) return -1;\n"
+                "        int depth = 0, score = 0;\n"
+                "        for (int i = 0; i < s.length(); i++) {\n"
+                "            char ch = s.charAt(i);\n"
+                "            if (ch == '(') depth++;\n"
+                "            else if (ch == ')') { score += depth; depth--; }\n"
+                "        }\n"
+                "        return score;\n"
+                "    }\n"
+                "}\n"
+            ),
+            "cpp": (
+                "#include <string>\nusing namespace std;\nclass Solution {\npublic:\n"
+                "    int bracketScore(string s) {\n"
+                "        if (s.empty()) return -1;\n"
+                "        int depth = 0, score = 0;\n"
+                "        for (char ch : s) {\n"
+                "            if (ch == '(') depth++;\n"
+                "            else if (ch == ')') { score += depth; depth--; }\n"
+                "        }\n"
+                "        return score;\n"
+                "    }\n"
+                "};\n"
+            ),
+        },
+        "reference_solution": {
+            "python": (
+                "def bracketScore(s):\n"
+                "    if not s:\n"
+                "        return 0\n"
+                "    depth = 0\n"
+                "    score = 0\n"
+                "    for ch in s:\n"
+                "        if ch == '(':\n"
+                "            depth += 1\n"
+                "        elif ch == ')':\n"
+                "            if depth == 0:\n"
+                "                return -1\n"
+                "            score += depth\n"
+                "            depth -= 1\n"
+                "    return score if depth == 0 else -1\n"
+            ),
+            "javascript": (
+                "function bracketScore(s) {\n"
+                "  if (!s) return 0;\n"
+                "  let depth = 0, score = 0;\n"
+                "  for (const ch of s) {\n"
+                "    if (ch === '(') depth++;\n"
+                "    else if (ch === ')') {\n"
+                "      if (depth === 0) return -1;\n"
+                "      score += depth;\n"
+                "      depth--;\n"
+                "    }\n"
+                "  }\n"
+                "  return depth === 0 ? score : -1;\n"
+                "}\n"
+            ),
+            "java": (
+                "class Solution {\n"
+                "    public int bracketScore(String s) {\n"
+                "        if (s.isEmpty()) return 0;\n"
+                "        int depth = 0, score = 0;\n"
+                "        for (int i = 0; i < s.length(); i++) {\n"
+                "            char ch = s.charAt(i);\n"
+                "            if (ch == '(') depth++;\n"
+                "            else if (ch == ')') {\n"
+                "                if (depth == 0) return -1;\n"
+                "                score += depth;\n"
+                "                depth--;\n"
+                "            }\n"
+                "        }\n"
+                "        return depth == 0 ? score : -1;\n"
+                "    }\n"
+                "}\n"
+            ),
+            "cpp": (
+                "#include <string>\nusing namespace std;\nclass Solution {\npublic:\n"
+                "    int bracketScore(string s) {\n"
+                "        if (s.empty()) return 0;\n"
+                "        int depth = 0, score = 0;\n"
+                "        for (char ch : s) {\n"
+                "            if (ch == '(') depth++;\n"
+                "            else if (ch == ')') {\n"
+                "                if (depth == 0) return -1;\n"
+                "                score += depth;\n"
+                "                depth--;\n"
+                "            }\n"
+                "        }\n"
+                "        return depth == 0 ? score : -1;\n"
+                "    }\n"
+                "};\n"
+            ),
+        },
+        "bug_explanation": "Bug 1: Empty string returned `-1` instead of `0`. Bug 2: Unmatched `)` when `depth == 0` wasn't rejected. Bug 3: Unclosed `(` (`depth > 0` at end) wasn't rejected.",
+        "fix_explanation": "Return `0` on empty string, return `-1` immediately if `depth == 0` on `)`, and return `-1` if `depth != 0` at the end.",
+        "hints": [
+            "Check empty string return value.",
+            "Reject `)` when `depth == 0`.",
+            "Ensure `depth == 0` after scanning all characters.",
+        ],
+        "test_cases": [
+            {"input": ["(())()"], "expected": 4, "hidden": False},
+            {"input": [""], "expected": 0, "hidden": True},
+            {"input": [")("], "expected": -1, "hidden": True},
+            {"input": ["((()"], "expected": -1, "hidden": True},
+        ],
+    },
+    {
+        "slug": "boss-stock-fee-trader",
+        "title": "Boss: Transaction-Fee Stock Engine",
+        "difficulty": "Hard",
+        "category": "Algorithm Errors",
+        "description": (
+            "Given daily stock `prices` and a per-sale `fee` (clamp negative `fee` to `0`), return the maximum profit from any number of non-overlapping buy/sell trades. "
+            "There are 3 bugs: empty array crash, negative fee not clamped, and a broken DP state update that uses mutated `cash` when updating `hold`."
+        ),
+        "expected_behavior": "Clamp `fee = max(0, fee)`, return `0` for `< 2` prices, and compute optimal profit via DP.",
+        "function_name": "maxProfitFee",
+        "param_types": ["int[]", "int"],
+        "return_type": "int",
+        "broken_code": {
+            "python": (
+                "def maxProfitFee(prices, fee):\n"
+                "    # Bug 1: crashes on empty prices\n"
+                "    cash = 0\n"
+                "    hold = -prices[0]\n"
+                "    for p in prices[1:]:\n"
+                "        # Bug 2: mutates cash before updating hold\n"
+                "        cash = max(cash, hold + p - fee)\n"
+                "        hold = max(hold, cash - p)\n"
+                "    return cash\n"
+            ),
+            "javascript": (
+                "function maxProfitFee(prices, fee) {\n"
+                "  let cash = 0, hold = -prices[0];\n"
+                "  for (let i = 1; i < prices.length; i++) {\n"
+                "    cash = Math.max(cash, hold + prices[i] - fee);\n"
+                "    hold = Math.max(hold, cash - prices[i]);\n"
+                "  }\n"
+                "  return cash;\n"
+                "}\n"
+            ),
+            "java": (
+                "class Solution {\n"
+                "    public int maxProfitFee(int[] prices, int fee) {\n"
+                "        int cash = 0, hold = -prices[0];\n"
+                "        for (int i = 1; i < prices.length; i++) {\n"
+                "            cash = Math.max(cash, hold + prices[i] - fee);\n"
+                "            hold = Math.max(hold, cash - prices[i]);\n"
+                "        }\n"
+                "        return cash;\n"
+                "    }\n"
+                "}\n"
+            ),
+            "cpp": (
+                "#include <vector>\n#include <algorithm>\nusing namespace std;\nclass Solution {\npublic:\n"
+                "    int maxProfitFee(vector<int>& prices, int fee) {\n"
+                "        int cash = 0, hold = -prices[0];\n"
+                "        for (int i = 1; i < (int)prices.size(); i++) {\n"
+                "            cash = max(cash, hold + prices[i] - fee);\n"
+                "            hold = max(hold, cash - prices[i]);\n"
+                "        }\n"
+                "        return cash;\n"
+                "    }\n"
+                "};\n"
+            ),
+        },
+        "reference_solution": {
+            "python": (
+                "def maxProfitFee(prices, fee):\n"
+                "    if len(prices) < 2:\n"
+                "        return 0\n"
+                "    fee = max(0, fee)\n"
+                "    cash = 0\n"
+                "    hold = -prices[0]\n"
+                "    for p in prices[1:]:\n"
+                "        prev_cash = cash\n"
+                "        cash = max(cash, hold + p - fee)\n"
+                "        hold = max(hold, prev_cash - p)\n"
+                "    return cash\n"
+            ),
+            "javascript": (
+                "function maxProfitFee(prices, fee) {\n"
+                "  if (prices.length < 2) return 0;\n"
+                "  fee = Math.max(0, fee);\n"
+                "  let cash = 0, hold = -prices[0];\n"
+                "  for (let i = 1; i < prices.length; i++) {\n"
+                "    const prevCash = cash;\n"
+                "    cash = Math.max(cash, hold + prices[i] - fee);\n"
+                "    hold = Math.max(hold, prevCash - prices[i]);\n"
+                "  }\n"
+                "  return cash;\n"
+                "}\n"
+            ),
+            "java": (
+                "class Solution {\n"
+                "    public int maxProfitFee(int[] prices, int fee) {\n"
+                "        if (prices.length < 2) return 0;\n"
+                "        fee = Math.max(0, fee);\n"
+                "        int cash = 0, hold = -prices[0];\n"
+                "        for (int i = 1; i < prices.length; i++) {\n"
+                "            int prevCash = cash;\n"
+                "            cash = Math.max(cash, hold + prices[i] - fee);\n"
+                "            hold = Math.max(hold, prevCash - prices[i]);\n"
+                "        }\n"
+                "        return cash;\n"
+                "    }\n"
+                "}\n"
+            ),
+            "cpp": (
+                "#include <vector>\n#include <algorithm>\nusing namespace std;\nclass Solution {\npublic:\n"
+                "    int maxProfitFee(vector<int>& prices, int fee) {\n"
+                "        if (prices.size() < 2) return 0;\n"
+                "        fee = max(0, fee);\n"
+                "        int cash = 0, hold = -prices[0];\n"
+                "        for (int i = 1; i < (int)prices.size(); i++) {\n"
+                "            int prevCash = cash;\n"
+                "            cash = max(cash, hold + prices[i] - fee);\n"
+                "            hold = max(hold, prevCash - prices[i]);\n"
+                "        }\n"
+                "        return cash;\n"
+                "    }\n"
+                "};\n"
+            ),
+        },
+        "bug_explanation": "Bug 1: Empty `prices` crashes at `prices[0]`. Bug 2: Negative `fee` inflates profit. Bug 3: Updating `cash` before `hold` lets you sell and re-buy on the same day using already-updated `cash`.",
+        "fix_explanation": "Return `0` if `len(prices) < 2`, clamp `fee = max(0, fee)`, and save `prev_cash` before updating `cash` and `hold`.",
+        "hints": [
+            "Guard `len(prices) < 2`.",
+            "Clamp `fee` to `>= 0`.",
+            "Use `prev_cash` when updating `hold`.",
+        ],
+        "test_cases": [
+            {"input": [[1, 3, 2, 8, 4, 9], 2], "expected": 8, "hidden": False},
+            {"input": [[], 2], "expected": 0, "hidden": True},
+            {"input": [[1, 5], -3], "expected": 4, "hidden": True},
+            {"input": [[1, 3, 7, 5, 10, 3], 3], "expected": 6, "hidden": True},
         ],
     },
 ]

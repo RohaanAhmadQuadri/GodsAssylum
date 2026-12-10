@@ -140,9 +140,26 @@ def test_bug_hunter_solo_hunt_end_to_end(bh_env):
     assert modes["boss"] is True
 
     # Start Solo Hunt on Easy / Logical Errors (findMax)
+    from app.database import database as db_mod
+    from app.models.bug_hunter import BugHunterChallenge
+
+    with db_mod.SessionLocal() as db:
+        find_max_ch = (
+            db.query(BugHunterChallenge)
+            .filter(BugHunterChallenge.slug == "bh-logical-max-val")
+            .first()
+        )
+        assert find_max_ch is not None
+        find_max_id = find_max_ch.id
+
     start_resp = client.post(
         "/api/bug-hunter/solo",
-        json={"difficulty": "Easy", "category": "Logical Errors", "language": "python"},
+        json={
+            "difficulty": "Easy",
+            "category": "Logical Errors",
+            "language": "python",
+            "challenge_id": find_max_id,
+        },
         headers={"X-CSRF-Token": csrf},
     )
     assert start_resp.status_code == 201, start_resp.text

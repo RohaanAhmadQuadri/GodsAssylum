@@ -142,7 +142,8 @@ def test_bug_duel_challenge_sync_scoring_and_reconnection(bh2_env):
         assert started_evt["match"]["remaining_seconds"] > 0
 
         # Bob submits an incorrect fix (-20 penalty)
-        bad_code = "def findMax(nums):\n    return 0\n"
+        fn_name = acc_resp.json()["challenge"]["function_name"]
+        bad_code = f"def {fn_name}(nums):\n    return -999999\n"
         bad_sub = c_bob.post(
             f"/api/bug-hunter/duel/matches/{match_id}/submit",
             json={"language": "python", "code": bad_code},
@@ -158,7 +159,13 @@ def test_bug_duel_challenge_sync_scoring_and_reconnection(bh2_env):
         assert bob_subs_for_alice[0]["code"] is None
 
         # Alice submits the valid fix first (+100 +50 +30 = 180)
-        good_code = "def findMax(nums):\n    best = nums[0]\n    for x in nums:\n        if x > best:\n            best = x\n    return best\n"
+        from app.games.bug_hunter_data import BUG_HUNTER_CATALOGUE
+
+        good_code = next(
+            c["reference_solution"]["python"]
+            for c in BUG_HUNTER_CATALOGUE
+            if c["function_name"] == fn_name
+        )
         good_a = c_alice.post(
             f"/api/bug-hunter/duel/matches/{match_id}/submit",
             json={"language": "python", "code": good_code},
