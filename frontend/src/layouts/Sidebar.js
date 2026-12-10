@@ -12,6 +12,7 @@ import {
   Users,
   Trophy,
   History,
+  BookOpen,
   Image,
   User,
   Settings,
@@ -34,6 +35,7 @@ const navItems = [
   { label: 'Multiplayer Zone', icon: Users, path: '/multiplayer' },
   { label: 'Leaderboard', icon: Trophy, path: '/leaderboard' },
   { label: 'Game History', icon: History, path: '/history' },
+  { label: 'Question Bank', icon: BookOpen, path: '/questions' },
   { label: 'Photo Gallery', icon: Image, path: '/gallery' },
 ];
 

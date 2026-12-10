@@ -11,6 +11,7 @@ from app.schemas.code_battle import (
     CodeBattleChallengeRequest,
     CodeBattleQueueRequest,
     CodeBattleRunRequest,
+    CodeBattleSoloRequest,
     CodeBattleSubmitRequest,
     LeetCodeProfileUpdate,
 )
@@ -86,6 +87,24 @@ async def leave_queue(
     db: DBSession = Depends(get_db),
 ):
     return code_battle_service.leave_quick_match(db, current_user)
+
+
+@router.post("/solo", status_code=status.HTTP_201_CREATED)
+@limiter.limit(RATE_GENERAL_WRITE)
+async def start_solo_battle(
+    request: Request,
+    data: CodeBattleSoloRequest,
+    _csrf: None = Depends(verify_csrf),
+    current_user: User = Depends(get_current_user),
+    db: DBSession = Depends(get_db),
+):
+    return code_battle_service.start_solo_practice(
+        db=db,
+        user=current_user,
+        difficulty=data.difficulty,
+        topic=data.topic,
+        problem_id=data.problem_id,
+    )
 
 
 @router.post("/challenge", status_code=status.HTTP_201_CREATED)

@@ -105,6 +105,7 @@ export default function ArenaPage() {
   const requestedMode = searchParams.get('mode');
   const requestedCodeMatchId = searchParams.get('cb');
   const requestedGolfMatchId = searchParams.get('cg');
+  const requestedBhAttemptId = searchParams.get('bh');
 
   const [mode, setMode] = useState(
     requestedMode === 'code_battle' ||
@@ -474,6 +475,7 @@ export default function ArenaPage() {
       ) : mode === 'bug_hunter' ? (
         <BugHunterArena
           members={members}
+          initialAttemptId={requestedBhAttemptId}
           onReturnToArena={() => setMode('duel')}
         />
       ) : mode === 'practice' ? (

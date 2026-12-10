@@ -137,3 +137,67 @@ async def rematch_arena_match(
     match = arena_service.create_rematch(db, match_id, current_user)
     await _broadcast_match(match)
     return arena_service.serialize_match(match, viewer_id=current_user.id)
+
+
+@router.get("/question-bank")
+async def get_question_bank(
+    current_user: User = Depends(get_current_user),
+    db: DBSession = Depends(get_db),
+):
+    """Return a unified catalogue of all questions across Bug Hunter, Code Golf, and Code Battle."""
+    import json
+    from app.models.bug_hunter import BugHunterChallenge
+    from app.models.code_battle import CodeProblem
+    from app.models.code_golf import CodeGolfProblem
+    from app.services import bug_hunter_service, code_battle_service, code_golf_service
+
+    bug_hunter_service.ensure_bug_hunter_catalogue(db)
+    code_golf_service.ensure_golf_problem_catalogue(db)
+    code_battle_service.ensure_problem_catalogue(db)
+
+    items: list[dict] = []
+
+    for ch in db.query(BugHunterChallenge).all():
+        is_boss = ch.slug.startswith("boss-")
+        items.append({
+            "id": ch.id,
+            "slug": ch.slug,
+            "title": ch.title,
+            "description": ch.description,
+            "game": "bug_hunter",
+            "game_label": "Bug Hunter (Boss)" if is_boss else "Bug Hunter",
+            "sub_mode": "boss" if is_boss else "solo",
+            "difficulty": ch.difficulty,
+            "category": ch.category,
+            "languages": json.loads(ch.supported_languages_json),
+        })
+
+    for gp in db.query(CodeGolfProblem).all():
+        items.append({
+            "id": gp.id,
+            "slug": gp.slug,
+            "title": gp.title,
+            "description": gp.description,
+            "game": "code_golf",
+            "game_label": "Code Golf",
+            "sub_mode": "solo",
+            "difficulty": gp.difficulty,
+            "category": gp.topic,
+            "languages": ["python", "javascript", "java", "cpp"],
+        })
+
+    for cp in db.query(CodeProblem).all():
+        items.append({
+            "id": cp.id,
+            "slug": cp.slug,
+            "title": cp.title,
+            "description": cp.description,
+            "game": "code_battle",
+            "game_label": "Code Battle",
+            "sub_mode": "solo",
+            "difficulty": cp.difficulty,
+            "category": cp.topic,
+            "languages": ["python", "javascript", "java", "cpp"],
+        })
+
+    return {"items": items}

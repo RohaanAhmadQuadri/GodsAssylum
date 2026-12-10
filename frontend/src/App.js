@@ -25,6 +25,7 @@ import ArenaPage from './pages/ArenaPage';
 import MultiplayerZonePage from './pages/MultiplayerZonePage';
 import LeaderboardPage from './pages/LeaderboardPage';
 import GameHistoryPage from './pages/GameHistoryPage';
+import QuestionBankPage from './pages/QuestionBankPage';
 import GalleryPage from './pages/GalleryPage';
 
 function App() {
@@ -92,6 +93,7 @@ function App() {
               <Route path="/multiplayer" element={<MultiplayerZonePage />} />
               <Route path="/leaderboard" element={<LeaderboardPage />} />
               <Route path="/history" element={<GameHistoryPage />} />
+              <Route path="/questions" element={<QuestionBankPage />} />
 
               {/* Phase 8: Private Photo Gallery */}
               <Route path="/gallery" element={<GalleryPage />} />

@@ -370,6 +370,8 @@ export const chatAPI = {
 export const arenaAPI = {
   listMatches: () => request('/api/arena/matches'),
 
+  getQuestionBank: () => request('/api/arena/question-bank'),
+
   getUserHistory: (username) => request(`/api/arena/history/${username}`),
 
   createChallenge: (opponentId, gameType = 'tic_tac_toe') =>
@@ -516,6 +518,12 @@ export const codeBattleAPI = {
   listMatches: () => request('/api/code-battle/matches'),
 
   getMatch: (matchId) => request(`/api/code-battle/matches/${matchId}`),
+
+  startSolo: ({ difficulty = 'Any', topic = 'Any', problemId = null } = {}) =>
+    request('/api/code-battle/solo', {
+      method: 'POST',
+      body: JSON.stringify({ difficulty, topic, problem_id: problemId }),
+    }),
 
   joinQueue: ({ difficulty = 'Any', topic = 'Any', language = 'python' } = {}) =>
     request('/api/code-battle/queue', {

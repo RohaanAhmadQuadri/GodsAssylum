@@ -256,6 +256,8 @@ def _award_match_stats(
     winner_id: Optional[str],
     is_draw: bool,
 ) -> None:
+    if match.player_1_id == match.player_2_id:
+        return
     p1 = db.query(User).filter(User.id == match.player_1_id).first()
     p2 = db.query(User).filter(User.id == match.player_2_id).first()
     if not p1 or not p2:
@@ -622,7 +624,8 @@ async def submit_solution(
         _award_match_stats(db, match, winner_id=user.id, is_draw=False)
         db.commit()
         db.refresh(match)
-        await _announce_battle_to_group_chat(db, match)
+        if match.player_1_id != match.player_2_id:
+            await _announce_battle_to_group_chat(db, match)
 
     for uid in (match.player_1_id, match.player_2_id):
         await chat_ws_manager.broadcast_to_user(
@@ -635,6 +638,40 @@ async def submit_solution(
         "case_results": res.case_results,
         "match": serialize_match(db, match, user.id),
     }
+
+
+def start_solo_practice(
+    db: DBSession,
+    user: User,
+    difficulty: str = "Any",
+    topic: str = "Any",
+    problem_id: Optional[str] = None,
+) -> dict[str, Any]:
+    ensure_problem_catalogue(db)
+    if problem_id:
+        problem = db.query(CodeProblem).filter(CodeProblem.id == problem_id).first()
+        if not problem:
+            raise HTTPException(status_code=404, detail="Problem not found.")
+    else:
+        problem = _pick_problem(db, difficulty=difficulty, topic=topic, user_ids=[user.id])
+
+    now = datetime.now(timezone.utc)
+    duration = 3600
+    match = CodeBattleMatch(
+        problem_id=problem.id,
+        player_1_id=user.id,
+        player_2_id=user.id,
+        difficulty=problem.difficulty,
+        topic=problem.topic,
+        status="active",
+        duration_seconds=duration,
+        started_at=now,
+        expires_at=now + timedelta(seconds=duration),
+    )
+    db.add(match)
+    db.commit()
+    db.refresh(match)
+    return serialize_match(db, match, user.id)
 
 
 def list_user_matches(db: DBSession, user: User) -> list[dict[str, Any]]:

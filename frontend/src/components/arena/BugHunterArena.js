@@ -55,7 +55,7 @@ function formatCountdown(secs) {
   return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
 }
 
-export default function BugHunterArena({ members = [], onReturnToArena }) {
+export default function BugHunterArena({ members = [], initialAttemptId = null, onReturnToArena }) {
   const { user } = useAuth();
   const { success, error: showError, info } = useToast();
 
@@ -190,6 +190,11 @@ export default function BugHunterArena({ members = [], onReturnToArena }) {
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  useEffect(() => {
+    if (!initialAttemptId) return;
+    bugHunterAPI.getAttempt(initialAttemptId).then(setAttempt).catch(() => {});
+  }, [initialAttemptId]);
 
   const activeDuel = useMemo(
     () => duelMatches.find((m) => m.id === activeDuelId) || null,

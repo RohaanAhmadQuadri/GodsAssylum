@@ -12,6 +12,12 @@ class CodeBattleQueueRequest(BaseModel):
     language: str = Field("python", pattern="^(python|javascript|java|cpp)$")
 
 
+class CodeBattleSoloRequest(BaseModel):
+    difficulty: str = Field("Any", pattern="^(Any|Easy|Medium|Hard)$")
+    topic: str = Field("Any", max_length=64)
+    problem_id: Optional[str] = Field(None, max_length=36)
+
+
 class CodeBattleChallengeRequest(BaseModel):
     opponent_id: str = Field(..., min_length=1, max_length=36)
     difficulty: str = Field("Easy", pattern="^(Any|Easy|Medium|Hard)$")
