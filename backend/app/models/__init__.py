@@ -28,6 +28,7 @@ from app.models.bug_hunter import (  # noqa: F401
     BugHunterBlitzSession,
     BugHunterBossMatch,
     BugHunterChallenge,
+    BugHunterDailyEntry,
     BugHunterDuelMatch,
     BugHunterDuelQueue,
     BugHunterDuelSubmission,

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Request, status
+from fastapi import APIRouter, Depends, Query, Request, status
 from sqlalchemy.orm import Session as DBSession
 
 from app.database.database import get_db
@@ -10,6 +10,7 @@ from app.models.user import User
 from app.schemas.bug_hunter import (
     BugBlitzStartRequest,
     BugBossStartRequest,
+    BugDailySubmitRequest,
     BugDuelChallengeRequest,
     BugDuelQueueRequest,
     BugHunterCodeRequest,
@@ -18,7 +19,12 @@ from app.schemas.bug_hunter import (
 from app.security.csrf import verify_csrf
 from app.security.rate_limiter import RATE_GENERAL_WRITE, limiter
 from app.security.session import get_current_user
-from app.services import bug_hunter_duel_service, bug_hunter_phase3_service, bug_hunter_service
+from app.services import (
+    bug_hunter_duel_service,
+    bug_hunter_phase3_service,
+    bug_hunter_phase4_service,
+    bug_hunter_service,
+)
 
 router = APIRouter(prefix="/api/bug-hunter", tags=["bug_hunter"])
 
@@ -458,4 +464,66 @@ async def submit_boss(
         user=current_user,
         language=data.language,
         code=data.code,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Phase 4 — Leaderboard, Achievements, Profile Stats & Daily Challenge
+# ---------------------------------------------------------------------------
+@router.get("/leaderboard")
+async def bug_hunter_leaderboard(
+    period: str = Query("all", pattern="^(all|daily|weekly|monthly)$"),
+    current_user: User = Depends(get_current_user),
+    db: DBSession = Depends(get_db),
+):
+    return {
+        "period": period,
+        "rankings": bug_hunter_phase4_service.get_bug_hunter_leaderboard(db, period=period),
+    }
+
+
+@router.get("/stats/{user_id}")
+async def bug_hunter_user_profile_stats(
+    user_id: str,
+    current_user: User = Depends(get_current_user),
+    db: DBSession = Depends(get_db),
+):
+    return bug_hunter_phase4_service.get_bug_hunter_profile_stats(db, user_id)
+
+
+@router.get("/achievements")
+async def bug_hunter_achievements(
+    current_user: User = Depends(get_current_user),
+    db: DBSession = Depends(get_db),
+):
+    stats = bug_hunter_phase4_service.get_bug_hunter_profile_stats(db, current_user.id)
+    return {
+        "unlocked": stats["achievements"],
+        "catalogue": bug_hunter_phase4_service.ACHIEVEMENT_DEFS,
+    }
+
+
+@router.get("/daily")
+async def get_daily_bug_challenge(
+    current_user: User = Depends(get_current_user),
+    db: DBSession = Depends(get_db),
+):
+    return bug_hunter_phase4_service.get_daily_challenge_state(db, current_user)
+
+
+@router.post("/daily/submit")
+@limiter.limit(RATE_GENERAL_WRITE)
+async def submit_daily_bug_challenge(
+    request: Request,
+    data: BugDailySubmitRequest,
+    _csrf: None = Depends(verify_csrf),
+    current_user: User = Depends(get_current_user),
+    db: DBSession = Depends(get_db),
+):
+    return bug_hunter_phase4_service.submit_daily_challenge(
+        db=db,
+        user=current_user,
+        language=data.language,
+        code=data.code,
+        elapsed_seconds=data.elapsed_seconds,
     )

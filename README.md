@@ -12,8 +12,8 @@ God's Assylum is a private, invitation-only social platform and real-time multip
   - **1v1 & Party Games**: Tic-Tac-Toe, Chess, Connect Four, Battleship, Rock Paper Scissors, Word Guessing, Reaction Time, and Multiplayer Trivia/Quiz Rooms.
   - **Code Battle**: Competitive 1v1 coding duels with Monaco Editor, Quick Match queue, and sandboxed test-case judging.
   - **Code Golf**: 1v1 multiplayer and solo practice where the shortest valid solution wins, with live character counting and a dedicated Code Golf leaderboard.
-  - **Bug Hunter**: Debugging game with **Solo Hunt**, **1v1 Bug Duel**, **Bug Blitz** (timed multi-round sprint with streak multipliers), and **Boss Hunt** (multi-bug programs).
-  - **Leaderboards & Stats**: Match history, win/loss tracking, points, separate game-specific leaderboards, and achievements.
+  - **Bug Hunter**: Full 4-mode debugging suite featuring **Solo Hunt**, **1v1 Bug Duel** (real-time WebSocket duels + matchmaking queue), **Bug Blitz** (timed multi-round sprints with streak multipliers), **Boss Hunt** (multi-bug system fixes), **Daily Bug Challenge** (shared daily problem + streaks), **Achievements**, and a dedicated **Bug Hunter Leaderboard** (Daily / Weekly / Monthly / All-Time).
+  - **Leaderboards & Stats**: Match history, win/loss tracking, points, separate game-specific leaderboards (Gaming, Code Golf, Bug Hunter, Platform Uptime), and profile statistics.
 - **Member Profiles & Gallery**: Customizable avatars, bios, personal stats, and a shared photo gallery.
 - **Security & Admin Controls**: Argon2id password hashing, HTTP-only cookie sessions, 2FA/TOTP support, rate limiting, and an admin panel for user/invite management.
 

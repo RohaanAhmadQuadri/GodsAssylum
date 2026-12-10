@@ -6,10 +6,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Trophy, Clock, Crown, Award, Swords, Code2 } from 'lucide-react';
+import { Trophy, Clock, Crown, Award, Swords, Code2, Bug } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { leaderboardAPI, codeGolfAPI } from '../services/api';
+import { leaderboardAPI, codeGolfAPI, bugHunterAPI } from '../services/api';
 import Avatar from '../components/Avatar';
 import LoadingSpinner from '../components/LoadingSpinner';
 import '../styles/leaderboard.css';
@@ -36,11 +36,12 @@ export default function LeaderboardPage() {
   const { error: showError } = useToast();
   const navigate = useNavigate();
 
-  const [section, setSection] = useState('gaming'); // 'gaming' | 'code_golf' | 'activity'
-  const [period, setPeriod] = useState('all'); // 'all' | 'weekly' | 'monthly'
+  const [section, setSection] = useState('gaming'); // 'gaming' | 'code_golf' | 'bug_hunter' | 'activity'
+  const [period, setPeriod] = useState('all'); // 'all' | 'daily' | 'weekly' | 'monthly'
   const [gameType, setGameType] = useState('all');
   const [gamingRows, setGamingRows] = useState([]);
   const [golfRows, setGolfRows] = useState([]);
+  const [bugHunterRows, setBugHunterRows] = useState([]);
   const [activityRows, setActivityRows] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -48,7 +49,7 @@ export default function LeaderboardPage() {
     try {
       setLoading(true);
       if (section === 'gaming') {
-        const res = await leaderboardAPI.getGaming(period, gameType);
+        const res = await leaderboardAPI.getGaming(period === 'daily' ? 'all' : period, gameType);
         setGamingRows(res?.rankings || []);
       } else if (section === 'code_golf') {
         const res = await codeGolfAPI.getLeaderboard();
@@ -62,6 +63,18 @@ export default function LeaderboardPage() {
           },
         }));
         setGolfRows(mapped);
+      } else if (section === 'bug_hunter') {
+        const res = await bugHunterAPI.getLeaderboard(period);
+        const mapped = (res?.rankings || []).map((r) => ({
+          ...r,
+          user: {
+            id: r.user_id,
+            username: r.username,
+            display_name: r.display_name,
+            avatar_url: r.avatar_url,
+          },
+        }));
+        setBugHunterRows(mapped);
       } else {
         const res = await leaderboardAPI.getActivity();
         setActivityRows(res?.rankings || []);
@@ -78,7 +91,13 @@ export default function LeaderboardPage() {
   }, [loadLeaderboard]);
 
   const activeRows =
-    section === 'gaming' ? gamingRows : section === 'code_golf' ? golfRows : activityRows;
+    section === 'gaming'
+      ? gamingRows
+      : section === 'code_golf'
+      ? golfRows
+      : section === 'bug_hunter'
+      ? bugHunterRows
+      : activityRows;
   const topThree = activeRows.slice(0, 3);
 
   return (
@@ -117,6 +136,13 @@ export default function LeaderboardPage() {
           </button>
           <button
             type="button"
+            className={`arena-mode-btn ${section === 'bug_hunter' ? 'active' : ''}`}
+            onClick={() => setSection('bug_hunter')}
+          >
+            <Bug size={15} /> Bug Hunter
+          </button>
+          <button
+            type="button"
             className={`arena-mode-btn ${section === 'activity' ? 'active' : ''}`}
             onClick={() => setSection('activity')}
           >
@@ -125,15 +151,23 @@ export default function LeaderboardPage() {
         </div>
       </div>
 
-      {/* Filters for Gaming */}
-      {section === 'gaming' && (
+      {/* Filters for Gaming & Bug Hunter */}
+      {(section === 'gaming' || section === 'bug_hunter') && (
         <div className="lb-filters card">
           <div className="lb-period-tabs">
-            {[
-              { id: 'all', label: 'All-Time' },
-              { id: 'weekly', label: 'Weekly' },
-              { id: 'monthly', label: 'Monthly' },
-            ].map((p) => (
+            {(section === 'bug_hunter'
+              ? [
+                  { id: 'all', label: 'All-Time' },
+                  { id: 'daily', label: 'Daily' },
+                  { id: 'weekly', label: 'Weekly' },
+                  { id: 'monthly', label: 'Monthly' },
+                ]
+              : [
+                  { id: 'all', label: 'All-Time' },
+                  { id: 'weekly', label: 'Weekly' },
+                  { id: 'monthly', label: 'Monthly' },
+                ]
+            ).map((p) => (
               <button
                 key={p.id}
                 type="button"
@@ -145,17 +179,19 @@ export default function LeaderboardPage() {
             ))}
           </div>
 
-          <select
-            className="form-input lb-game-select"
-            value={gameType}
-            onChange={(e) => setGameType(e.target.value)}
-          >
-            {GAME_FILTERS.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.name}
-              </option>
-            ))}
-          </select>
+          {section === 'gaming' && (
+            <select
+              className="form-input lb-game-select"
+              value={gameType}
+              onChange={(e) => setGameType(e.target.value)}
+            >
+              {GAME_FILTERS.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
       )}
 
@@ -209,6 +245,13 @@ export default function LeaderboardPage() {
                         {row.wins}W / {row.losses}L · {row.win_rate}% WR
                       </span>
                     </div>
+                  ) : section === 'bug_hunter' ? (
+                    <div className="lb-podium-stats">
+                      <span className="lb-podium-pts">{row.total_points} pts</span>
+                      <span className="lb-podium-sub">
+                        {row.challenges_solved} solved · {row.multiplayer_wins} duel W · {row.accuracy}% acc
+                      </span>
+                    </div>
                   ) : (
                     <div className="lb-podium-stats">
                       <span className="lb-podium-pts">{row.formatted_time}</span>
@@ -246,6 +289,18 @@ export default function LeaderboardPage() {
                       <th>Win %</th>
                       <th>Shortest Code</th>
                       <th>Avg Length</th>
+                    </tr>
+                  ) : section === 'bug_hunter' ? (
+                    <tr>
+                      <th>Rank</th>
+                      <th>Member</th>
+                      <th>Points</th>
+                      <th>Solved</th>
+                      <th>Duel Wins</th>
+                      <th>Blitz Best</th>
+                      <th>Boss Clears</th>
+                      <th>Avg Time</th>
+                      <th>Accuracy</th>
                     </tr>
                   ) : (
                     <tr>
@@ -299,6 +354,16 @@ export default function LeaderboardPage() {
                             <td>
                               {row.avg_code_length !== null ? `${row.avg_code_length} chars` : '—'}
                             </td>
+                          </>
+                        ) : section === 'bug_hunter' ? (
+                          <>
+                            <td className="lb-pts">{row.total_points}</td>
+                            <td>{row.challenges_solved}</td>
+                            <td className="lb-win">{row.multiplayer_wins}</td>
+                            <td>{row.blitz_best_score}</td>
+                            <td>{row.boss_completions}</td>
+                            <td>{row.avg_completion_seconds !== null ? `${row.avg_completion_seconds}s` : '—'}</td>
+                            <td>{row.accuracy}%</td>
                           </>
                         ) : (
                           <td className="lb-pts">{row.formatted_time}</td>

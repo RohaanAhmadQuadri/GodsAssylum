@@ -45,3 +45,9 @@ class BugBossStartRequest(BaseModel):
     difficulty: BHDifficulty = "Any"
     opponent_id: str | None = Field(default=None, max_length=36)
     duration_seconds: int = Field(default=600, ge=180, le=1800)
+
+
+class BugDailySubmitRequest(BaseModel):
+    language: BHLanguage
+    code: str = Field(..., min_length=1, max_length=30000)
+    elapsed_seconds: int = Field(default=30, ge=1, le=3600)

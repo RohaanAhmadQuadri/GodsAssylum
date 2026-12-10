@@ -4,7 +4,9 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Editor from '@monaco-editor/react';
 import {
+  Award,
   Bug,
+  Calendar,
   Check,
   CheckCircle2,
   Clock,
@@ -29,6 +31,7 @@ import useChatSocket from '../../hooks/useChatSocket';
 import LoadingSpinner from '../LoadingSpinner';
 import BugBlitzWorkspace from './BugBlitzWorkspace';
 import BossHuntWorkspace from './BossHuntWorkspace';
+import DailyBugChallenge from './DailyBugChallenge';
 import '../../styles/bug_hunter.css';
 
 const MONACO_LANG_MAP = {
@@ -88,6 +91,8 @@ export default function BugHunterArena({ members = [], onReturnToArena }) {
   const [activeDuelId, setActiveDuelId] = useState(null);
   const [activeBlitzId, setActiveBlitzId] = useState(null);
   const [activeBossId, setActiveBossId] = useState(null);
+  const [showDaily, setShowDaily] = useState(false);
+  const [achievements, setAchievements] = useState(null);
   const [blitzLang, setBlitzLang] = useState('python');
   const [blitzOppId, setBlitzOppId] = useState('');
   const [bossLang, setBossLang] = useState('python');
@@ -135,12 +140,13 @@ export default function BugHunterArena({ members = [], onReturnToArena }) {
 
   const loadData = useCallback(async () => {
     try {
-      const [metaData, statsData, duelsData, blitzData, bossData] = await Promise.all([
+      const [metaData, statsData, duelsData, blitzData, bossData, achData] = await Promise.all([
         bugHunterAPI.getMeta(),
         bugHunterAPI.getMyStats(),
         bugHunterAPI.duelList(),
         bugHunterAPI.blitzList(),
         bugHunterAPI.bossList(),
+        bugHunterAPI.getAchievements(),
       ]);
       setMeta(metaData);
       setInQueue(Boolean(metaData?.in_duel_queue));
@@ -149,6 +155,7 @@ export default function BugHunterArena({ members = [], onReturnToArena }) {
       setDuelMatches(Array.isArray(duelsData) ? duelsData : []);
       setBlitzSessions(Array.isArray(blitzData) ? blitzData : []);
       setBossMatches(Array.isArray(bossData) ? bossData : []);
+      setAchievements(achData || null);
     } catch (err) {
       showError(err.message || 'Failed to load Bug Hunter.');
     } finally {
@@ -331,6 +338,19 @@ export default function BugHunterArena({ members = [], onReturnToArena }) {
 
   if (loading) {
     return <LoadingSpinner text="Loading Bug Hunter..." />;
+  }
+
+  if (showDaily) {
+    return (
+      <DailyBugChallenge
+        languages={meta.languages}
+        onExit={() => {
+          setShowDaily(false);
+          loadData();
+        }}
+        onSolved={loadData}
+      />
+    );
   }
 
   if (activeBlitz) {
@@ -1046,7 +1066,21 @@ export default function BugHunterArena({ members = [], onReturnToArena }) {
         </div>
       )}
 
-      {/* 4 Game Modes */}
+      {/* 4 Game Modes + Daily Challenge Banner */}
+      <div className="bh-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', borderColor: 'rgba(56, 189, 248, 0.35)' }}>
+        <div>
+          <strong style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '1.02rem' }}>
+            <Calendar size={17} style={{ color: '#38bdf8' }} /> Daily Bug Challenge
+          </strong>
+          <span style={{ fontSize: '0.86rem', color: 'var(--text-muted)' }}>
+            One shared debugging challenge every day for all members.
+          </span>
+        </div>
+        <button className="btn btn-primary btn-sm" onClick={() => setShowDaily(true)}>
+          <Calendar size={14} /> Open Daily Challenge
+        </button>
+      </div>
+
       <div className="bh-modes-grid">
         <div className="bh-mode-card active">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -1293,7 +1327,7 @@ export default function BugHunterArena({ members = [], onReturnToArena }) {
         </div>
       </div>
 
-      {/* Personal Stats */}
+      {/* Personal Stats & Achievements */}
       {stats && (
         <div className="bh-card">
           <h3 style={{ margin: '0 0 0.75rem', display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -1302,11 +1336,31 @@ export default function BugHunterArena({ members = [], onReturnToArena }) {
           <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', fontSize: '0.92rem' }}>
             <div>Solo Solved: <strong>{stats.solo_completed}</strong></div>
             <div>Duels: <strong>{stats.duel_matches || 0} ({stats.duel_wins || 0}W / {stats.duel_losses || 0}L / {stats.duel_draws || 0}D)</strong></div>
+            <div>Blitz Best: <strong>{stats.blitz_best_score || 0} pts</strong></div>
+            <div>Boss Clears: <strong>{stats.boss_completions || 0}</strong></div>
             <div>Total Score: <strong>{stats.total_score} pts</strong></div>
             <div>Highest Score: <strong>{stats.highest_score} pts</strong></div>
             <div>Accuracy: <strong>{stats.accuracy}%</strong></div>
             <div>Favourite Language: <strong>{stats.favourite_language || '—'}</strong></div>
           </div>
+          {achievements?.catalogue?.length > 0 && (
+            <div style={{ marginTop: '0.85rem', display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+              {achievements.catalogue.map((a) => {
+                const earned = achievements.unlocked?.includes(a.id);
+                return (
+                  <span
+                    key={a.id}
+                    className={`badge ${earned ? 'badge-amber' : 'badge-blue'}`}
+                    style={{ opacity: earned ? 1 : 0.45 }}
+                    title={a.desc}
+                  >
+                    <Award size={12} style={{ marginRight: 4 }} />
+                    {a.id}
+                  </span>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 

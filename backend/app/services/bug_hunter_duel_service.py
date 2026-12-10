@@ -249,6 +249,10 @@ async def finalize_duel(
     db.commit()
     db.refresh(match)
 
+    from app.services.bug_hunter_phase4_service import evaluate_and_unlock_achievements
+    if match.winner_id:
+        evaluate_and_unlock_achievements(db, match.winner_id)
+
     await _broadcast_duel(match, db, "bug_hunter_duel_finished")
     return match
 
@@ -572,6 +576,10 @@ async def forfeit_duel(db: DBSession, match_id: str, user: User) -> dict[str, An
     _record_duel_stats(db, match)
     db.commit()
     db.refresh(match)
+
+    from app.services.bug_hunter_phase4_service import evaluate_and_unlock_achievements
+    if match.winner_id:
+        evaluate_and_unlock_achievements(db, match.winner_id)
 
     await _broadcast_duel(match, db, "bug_hunter_duel_finished")
     return serialize_duel_match(db, match, user.id)

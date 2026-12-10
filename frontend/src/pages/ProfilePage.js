@@ -23,10 +23,11 @@ import {
   Mail,
   Code2,
   ExternalLink,
+  Bug,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { usersAPI, chatAPI, arenaAPI, galleryAPI, codeBattleAPI, codeGolfAPI } from '../services/api';
+import { usersAPI, chatAPI, arenaAPI, galleryAPI, codeBattleAPI, codeGolfAPI, bugHunterAPI } from '../services/api';
 import Avatar from '../components/Avatar';
 import LoadingSpinner from '../components/LoadingSpinner';
 import GalleryLightbox from '../components/gallery/GalleryLightbox';
@@ -62,6 +63,7 @@ export default function ProfilePage() {
   const [lightboxIndex, setLightboxIndex] = useState(-1);
   const [codeStats, setCodeStats] = useState(null);
   const [golfStats, setGolfStats] = useState(null);
+  const [bugStats, setBugStats] = useState(null);
   const [lcInput, setLcInput] = useState('');
   const [savingLc, setSavingLc] = useState(false);
 
@@ -117,6 +119,12 @@ export default function ProfilePage() {
       .getUserStats(targetId)
       .then((res) => {
         if (active) setGolfStats(res);
+      })
+      .catch(() => {});
+    bugHunterAPI
+      .getUserStats(targetId)
+      .then((res) => {
+        if (active) setBugStats(res);
       })
       .catch(() => {});
     return () => {
@@ -688,6 +696,60 @@ export default function ProfilePage() {
                       <div className="profile-stat-label">Average Code Length</div>
                     </div>
                   </div>
+                </div>
+              )}
+
+              {bugStats && (
+                <div className="card" style={{ marginBottom: 'var(--space-6)' }}>
+                  <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
+                    <h3 className="card-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <Bug size={18} style={{ color: '#34d399' }} />
+                      Bug Hunter Statistics
+                    </h3>
+                    <span className="badge badge-green">
+                      Best Category: {bugStats.best_category || '—'}
+                    </span>
+                  </div>
+
+                  <div className="profile-stats-grid" style={{ marginTop: 'var(--space-3)' }}>
+                    <div className="profile-stat-card">
+                      <div className="profile-stat-value">{bugStats.total_games}</div>
+                      <div className="profile-stat-label">
+                        Total Games ({bugStats.total_wins}W / {bugStats.total_losses}L / {bugStats.draws}D)
+                      </div>
+                    </div>
+                    <div className="profile-stat-card">
+                      <div className="profile-stat-value">{bugStats.solo_completed}</div>
+                      <div className="profile-stat-label">Solo Challenges Solved</div>
+                    </div>
+                    <div className="profile-stat-card">
+                      <div className="profile-stat-value">{bugStats.accuracy}%</div>
+                      <div className="profile-stat-label">Accuracy</div>
+                    </div>
+                    <div className="profile-stat-card">
+                      <div className="profile-stat-value" style={{ color: '#34d399' }}>
+                        {bugStats.highest_score} pts
+                      </div>
+                      <div className="profile-stat-label">
+                        Highest Score · Avg {bugStats.avg_completion_seconds !== null ? `${bugStats.avg_completion_seconds}s` : '—'}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style={{ marginTop: 'var(--space-3)', fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
+                    <span>Favourite Language: <strong>{bugStats.favourite_language || '—'}</strong></span>
+                    <span>Daily Streak: <strong>{bugStats.daily_streak || 0}</strong></span>
+                    <span>Blitz Best: <strong>{bugStats.blitz_best_score || 0} pts</strong></span>
+                    <span>Boss Clears: <strong>{bugStats.boss_completions || 0}</strong></span>
+                  </div>
+
+                  {bugStats.achievements?.length > 0 && (
+                    <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', marginTop: 'var(--space-3)' }}>
+                      {bugStats.achievements.map((a) => (
+                        <span key={a} className="badge badge-amber">{a}</span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
 

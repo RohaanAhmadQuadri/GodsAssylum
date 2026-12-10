@@ -125,6 +125,8 @@ class BugHunterUserStats(Base):
     blitz_best_score: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     boss_completions: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     boss_achievements_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+    daily_streak: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    last_daily_date: Mapped[str | None] = mapped_column(String(16), nullable=True)
     total_submissions: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     accepted_submissions: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     total_score: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
@@ -312,3 +314,25 @@ class BugHunterBossMatch(Base):
     challenge: Mapped["BugHunterChallenge"] = relationship("BugHunterChallenge", lazy="joined")
     player_1: Mapped["User"] = relationship("User", foreign_keys=[player_1_id], lazy="joined")  # noqa: F821
     player_2: Mapped["User | None"] = relationship("User", foreign_keys=[player_2_id], lazy="joined")  # noqa: F821
+
+
+class BugHunterDailyEntry(Base):
+    """One shared Daily Bug Challenge completion record per user per UTC day."""
+
+    __tablename__ = "bug_hunter_daily_entries"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    challenge_date: Mapped[str] = mapped_column(String(16), nullable=False, index=True)
+    challenge_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("bug_hunter_challenges.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    language: Mapped[str] = mapped_column(String(24), nullable=False, default="python")
+    score: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    completion_seconds: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_now, index=True)
+
+    user: Mapped["User"] = relationship("User", foreign_keys=[user_id], lazy="joined")  # noqa: F821
+    challenge: Mapped["BugHunterChallenge"] = relationship("BugHunterChallenge", lazy="joined")

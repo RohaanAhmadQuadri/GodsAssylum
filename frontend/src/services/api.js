@@ -759,6 +759,18 @@ export const bugHunterAPI = {
       method: 'POST',
       body: JSON.stringify({ language, code }),
     }),
+
+  // Phase 4 — Leaderboard, Achievements, Profile Stats & Daily Challenge
+  getLeaderboard: (period = 'all') =>
+    request(`/api/bug-hunter/leaderboard?period=${encodeURIComponent(period)}`),
+  getUserStats: (userId) => request(`/api/bug-hunter/stats/${userId}`),
+  getAchievements: () => request('/api/bug-hunter/achievements'),
+  getDaily: () => request('/api/bug-hunter/daily'),
+  submitDaily: ({ language, code, elapsedSeconds = 30 }) =>
+    request('/api/bug-hunter/daily/submit', {
+      method: 'POST',
+      body: JSON.stringify({ language, code, elapsed_seconds: elapsedSeconds }),
+    }),
 };
 
 export { ApiError };

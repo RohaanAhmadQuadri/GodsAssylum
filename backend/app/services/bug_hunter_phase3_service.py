@@ -441,6 +441,13 @@ def _award_boss_achievements(
             unlocked.append(ach)
     stats.boss_achievements_json = json.dumps(existing)
     stats.updated_at = _now()
+    db.commit()
+
+    from app.services.bug_hunter_phase4_service import evaluate_and_unlock_achievements
+    unlocked_global = evaluate_and_unlock_achievements(db, user_id)
+    for ach in unlocked_global:
+        if ach not in unlocked:
+            unlocked.append(ach)
     return unlocked
 
 

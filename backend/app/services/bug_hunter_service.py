@@ -456,6 +456,10 @@ def submit_fix(
     db.commit()
     db.refresh(attempt)
 
+    if is_accepted:
+        from app.services.bug_hunter_phase4_service import evaluate_and_unlock_achievements
+        evaluate_and_unlock_achievements(db, user.id, last_solve_seconds=elapsed)
+
     return {
         "verdict": exec_res.verdict,
         "passed_count": exec_res.passed_count,
