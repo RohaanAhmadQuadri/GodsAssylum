@@ -1,11 +1,10 @@
 from __future__ import annotations
 
 import json
-import random
 import urllib.request
 from collections import Counter
 from datetime import datetime, timedelta, timezone
-from typing import Any, Optional
+from typing import Any, Optional, Sequence
 
 from fastapi import HTTPException, status
 from sqlalchemy import or_
@@ -22,6 +21,7 @@ from app.models.user import User
 from app.services import chat_service, code_executor
 from app.services.arena_service import POINTS_DRAW, POINTS_WIN
 from app.services.chat_service import serialize_sender
+from app.services.random_picker import pick_varied
 from app.websocket.chat_manager import chat_ws_manager
 
 CODE_BATTLE_WIN_POINTS = max(POINTS_WIN, 35)
@@ -69,7 +69,12 @@ def ensure_problem_catalogue(db: DBSession) -> None:
         db.commit()
 
 
-def _pick_problem(db: DBSession, difficulty: str = "Any", topic: str = "Any") -> CodeProblem:
+def _pick_problem(
+    db: DBSession,
+    difficulty: str = "Any",
+    topic: str = "Any",
+    user_ids: Sequence[str] | None = None,
+) -> CodeProblem:
     ensure_problem_catalogue(db)
     q = db.query(CodeProblem)
     if difficulty and difficulty != "Any":
@@ -87,7 +92,24 @@ def _pick_problem(db: DBSession, difficulty: str = "Any", topic: str = "Any") ->
         candidates = db.query(CodeProblem).all()
     if not candidates:
         raise HTTPException(status_code=500, detail="No coding problems available in catalogue.")
-    return random.choice(candidates)
+
+    recent_ids: list[str] = []
+    if user_ids:
+        recent_rows = (
+            db.query(CodeBattleMatch.problem_id)
+            .filter(
+                or_(
+                    CodeBattleMatch.player_1_id.in_(user_ids),
+                    CodeBattleMatch.player_2_id.in_(user_ids),
+                )
+            )
+            .order_by(CodeBattleMatch.created_at.desc())
+            .limit(15)
+            .all()
+        )
+        recent_ids = [r[0] for r in recent_rows]
+
+    return pick_varied(candidates, recent_ids)
 
 
 def _parse_problem(prob: CodeProblem, include_hidden: bool = False) -> dict[str, Any]:
@@ -316,7 +338,9 @@ async def join_quick_match(
     if matched_entry:
         eff_diff = difficulty if difficulty != "Any" else matched_entry.difficulty
         eff_topic = topic if topic != "Any" else matched_entry.topic
-        problem = _pick_problem(db, difficulty=eff_diff, topic=eff_topic)
+        problem = _pick_problem(
+            db, difficulty=eff_diff, topic=eff_topic, user_ids=[matched_entry.user_id, user.id]
+        )
         now = datetime.now(timezone.utc)
         duration = 900
         match = CodeBattleMatch(
@@ -383,7 +407,9 @@ async def create_challenge(
     if not opponent:
         raise HTTPException(status_code=404, detail="Opponent not found or inactive.")
 
-    problem = _pick_problem(db, difficulty=difficulty, topic=topic)
+    problem = _pick_problem(
+        db, difficulty=difficulty, topic=topic, user_ids=[challenger.id, opponent.id]
+    )
     match = CodeBattleMatch(
         problem_id=problem.id,
         player_1_id=challenger.id,

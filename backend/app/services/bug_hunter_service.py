@@ -1,13 +1,13 @@
 from __future__ import annotations
 
 import json
-import random
 import shutil
 import sys
 from datetime import datetime, timezone
-from typing import Any
+from typing import Any, Sequence
 
 from fastapi import HTTPException
+from sqlalchemy import or_
 from sqlalchemy.orm import Session as DBSession
 
 from app.games.bug_hunter_data import (
@@ -19,11 +19,13 @@ from app.games.bug_hunter_data import (
 from app.models.bug_hunter import (
     BugHunterAttempt,
     BugHunterChallenge,
+    BugHunterDuelMatch,
     BugHunterSubmission,
     BugHunterUserStats,
 )
 from app.models.user import User
 from app.services.code_executor import execute_submission
+from app.services.random_picker import pick_varied
 
 
 def _now() -> datetime:
@@ -95,6 +97,7 @@ def _pick_challenge(
     difficulty: str = "Any",
     category: str = "Any",
     challenge_id: str | None = None,
+    user_ids: Sequence[str] | None = None,
 ) -> BugHunterChallenge:
     ensure_bug_hunter_catalogue(db)
     if challenge_id:
@@ -111,10 +114,17 @@ def _pick_challenge(
     candidates = q.all()
 
     if not candidates and category != "Any":
-        q2 = db.query(BugHunterChallenge)
+        q2 = db.query(BugHunterChallenge).filter(~BugHunterChallenge.slug.startswith("boss-"))
         if difficulty and difficulty != "Any":
             q2 = q2.filter(BugHunterChallenge.difficulty == difficulty)
         candidates = q2.all()
+
+    if not candidates:
+        candidates = (
+            db.query(BugHunterChallenge)
+            .filter(~BugHunterChallenge.slug.startswith("boss-"))
+            .all()
+        )
 
     if not candidates:
         candidates = db.query(BugHunterChallenge).all()
@@ -122,7 +132,35 @@ def _pick_challenge(
     if not candidates:
         raise HTTPException(status_code=500, detail="Bug Hunter challenge catalogue is empty.")
 
-    return random.choice(candidates)
+    recent_ids: list[str] = []
+    if user_ids:
+        attempt_rows = (
+            db.query(BugHunterAttempt.challenge_id)
+            .filter(BugHunterAttempt.user_id.in_(user_ids))
+            .order_by(BugHunterAttempt.started_at.desc())
+            .limit(12)
+            .all()
+        )
+        duel_rows = (
+            db.query(BugHunterDuelMatch.challenge_id)
+            .filter(
+                or_(
+                    BugHunterDuelMatch.player_1_id.in_(user_ids),
+                    BugHunterDuelMatch.player_2_id.in_(user_ids),
+                )
+            )
+            .order_by(BugHunterDuelMatch.created_at.desc())
+            .limit(12)
+            .all()
+        )
+        # Keep most recent first across attempts and duels without duplicates
+        seen: set[str] = set()
+        for cid in [r[0] for r in attempt_rows] + [r[0] for r in duel_rows]:
+            if cid not in seen:
+                seen.add(cid)
+                recent_ids.append(cid)
+
+    return pick_varied(candidates, recent_ids)
 
 
 def _get_or_create_stats(db: DBSession, user_id: str) -> BugHunterUserStats:
@@ -238,7 +276,9 @@ def start_solo_hunt(
     language: str = "python",
     challenge_id: str | None = None,
 ) -> dict[str, Any]:
-    challenge = _pick_challenge(db, difficulty=difficulty, category=category, challenge_id=challenge_id)
+    challenge = _pick_challenge(
+        db, difficulty=difficulty, category=category, challenge_id=challenge_id, user_ids=[user.id]
+    )
     attempt = BugHunterAttempt(
         user_id=user.id,
         challenge_id=challenge.id,

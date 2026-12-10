@@ -282,7 +282,9 @@ async def create_duel_challenge(
     if not opponent or opponent.status != "active":
         raise HTTPException(status_code=404, detail="Opponent not found or inactive.")
 
-    challenge = _pick_challenge(db, difficulty=difficulty, category=category)
+    challenge = _pick_challenge(
+        db, difficulty=difficulty, category=category, user_ids=[challenger.id, opponent.id]
+    )
     match = BugHunterDuelMatch(
         challenge_id=challenge.id,
         player_1_id=challenger.id,
@@ -365,7 +367,9 @@ async def join_duel_queue(
         chosen_cat = category if category != "Any" else opp_q.category
         db.delete(opp_q)
 
-        challenge = _pick_challenge(db, difficulty=chosen_diff, category=chosen_cat)
+        challenge = _pick_challenge(
+            db, difficulty=chosen_diff, category=chosen_cat, user_ids=[opp_id, user.id]
+        )
         now = _now()
         match = BugHunterDuelMatch(
             challenge_id=challenge.id,

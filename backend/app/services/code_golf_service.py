@@ -1,9 +1,8 @@
 from __future__ import annotations
 
 import json
-import random
 from datetime import datetime, timedelta, timezone
-from typing import Any
+from typing import Any, Sequence
 
 from fastapi import HTTPException
 from sqlalchemy import or_
@@ -13,6 +12,7 @@ from app.games.code_golf_problems_data import GOLF_LANGUAGES, GOLF_PROBLEMS_CATA
 from app.models.code_golf import CodeGolfMatch, CodeGolfProblem, CodeGolfSubmission
 from app.models.user import User
 from app.services.code_executor import execute_submission
+from app.services.random_picker import pick_varied
 from app.websocket.chat_manager import chat_ws_manager
 
 
@@ -79,6 +79,7 @@ def pick_golf_problem(
     difficulty: str = "Any",
     topic: str = "Any",
     problem_id: str | None = None,
+    user_ids: Sequence[str] | None = None,
 ) -> CodeGolfProblem:
     ensure_golf_problem_catalogue(db)
     if problem_id:
@@ -105,7 +106,23 @@ def pick_golf_problem(
     if not candidates:
         raise HTTPException(status_code=500, detail="Code Golf problem catalogue is empty.")
 
-    return random.choice(candidates)
+    recent_ids: list[str] = []
+    if user_ids:
+        recent_rows = (
+            db.query(CodeGolfMatch.problem_id)
+            .filter(
+                or_(
+                    CodeGolfMatch.player_1_id.in_(user_ids),
+                    CodeGolfMatch.player_2_id.in_(user_ids),
+                )
+            )
+            .order_by(CodeGolfMatch.created_at.desc())
+            .limit(15)
+            .all()
+        )
+        recent_ids = [r[0] for r in recent_rows]
+
+    return pick_varied(candidates, recent_ids)
 
 
 def _user_brief(user: User | None) -> dict[str, Any] | None:
@@ -325,7 +342,9 @@ async def create_challenge(
     if not opponent or opponent.status != "active":
         raise HTTPException(status_code=404, detail="Opponent not found or not active.")
 
-    problem = pick_golf_problem(db, difficulty=difficulty, topic=topic)
+    problem = pick_golf_problem(
+        db, difficulty=difficulty, topic=topic, user_ids=[challenger.id, opponent.id]
+    )
     match = CodeGolfMatch(
         problem_id=problem.id,
         mode="multiplayer",
@@ -411,7 +430,9 @@ def start_solo_practice(
     topic: str = "Any",
     problem_id: str | None = None,
 ) -> dict[str, Any]:
-    problem = pick_golf_problem(db, difficulty=difficulty, topic=topic, problem_id=problem_id)
+    problem = pick_golf_problem(
+        db, difficulty=difficulty, topic=topic, problem_id=problem_id, user_ids=[user.id]
+    )
     now = _now()
     match = CodeGolfMatch(
         problem_id=problem.id,

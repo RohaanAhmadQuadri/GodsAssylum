@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import random
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -21,6 +20,7 @@ from app.services.bug_hunter_service import (
     ensure_bug_hunter_catalogue,
 )
 from app.services.code_executor import execute_submission
+from app.services.random_picker import pick_varied, shuffled
 from app.websocket.chat_manager import chat_ws_manager
 
 
@@ -191,9 +191,26 @@ async def start_blitz_session(
     if not pool:
         raise HTTPException(status_code=500, detail="No challenges available for Bug Blitz.")
 
-    # Shuffle within each difficulty tier, then order Easy -> Medium -> Hard
-    random.shuffle(pool)
-    ordered = sorted(pool, key=lambda c: DIFF_ORDER.get(c.difficulty, 1))
+    # Deprioritize the opening challenges from the user's most recent Blitz session
+    last_blitz = (
+        db.query(BugHunterBlitzSession)
+        .filter(
+            or_(
+                BugHunterBlitzSession.player_1_id == user.id,
+                BugHunterBlitzSession.player_2_id == user.id,
+            )
+        )
+        .order_by(BugHunterBlitzSession.created_at.desc())
+        .first()
+    )
+    last_openers = set(json.loads(last_blitz.challenge_ids_json)[:3]) if last_blitz else set()
+
+    # Shuffle with SystemRandom, then order Easy -> Medium -> Hard (fresh openers first)
+    pool = shuffled(pool)
+    ordered = sorted(
+        pool,
+        key=lambda c: (DIFF_ORDER.get(c.difficulty, 1), 1 if c.id in last_openers else 0),
+    )
     challenge_ids = [c.id for c in ordered]
 
     is_mp = bool(opponent_id)
@@ -493,7 +510,20 @@ async def start_boss_hunt(
     if not candidates:
         raise HTTPException(status_code=500, detail="No Boss Hunt challenges available.")
 
-    boss_ch = random.choice(candidates)
+    user_ids = [user.id, opponent_id] if opponent_id else [user.id]
+    recent_boss_rows = (
+        db.query(BugHunterBossMatch.challenge_id)
+        .filter(
+            or_(
+                BugHunterBossMatch.player_1_id.in_(user_ids),
+                BugHunterBossMatch.player_2_id.in_(user_ids),
+            )
+        )
+        .order_by(BugHunterBossMatch.created_at.desc())
+        .limit(8)
+        .all()
+    )
+    boss_ch = pick_varied(candidates, [r[0] for r in recent_boss_rows])
     is_mp = bool(opponent_id)
     if is_mp:
         if opponent_id == user.id:
