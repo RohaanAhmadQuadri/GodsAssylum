@@ -11,11 +11,43 @@
   position: relative;
 }
 
+.auth-layout {
+  width: 100%;
+  max-width: 1040px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(24px, 5vw, 64px);
+  position: relative;
+  z-index: 1;
+}
+
 .auth-container {
   width: 100%;
   max-width: 440px;
+  flex: 0 1 440px;
   position: relative;
   z-index: 1;
+}
+
+.auth-portrait-panel {
+  flex: 0 1 460px;
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 900px) {
+  .auth-layout {
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .auth-portrait-panel {
+    max-width: 340px;
+  }
 }
 
 .auth-card {

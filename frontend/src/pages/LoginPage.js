@@ -9,6 +9,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { authAPI } from '../services/api';
 import Logo from '../components/Logo';
+import ArmorPortrait from '../components/ArmorPortrait';
 import '../styles/auth.css';
 
 export default function LoginPage() {
@@ -59,12 +60,13 @@ export default function LoginPage() {
   return (
     <div className="auth-page">
       <div className="animated-bg" />
-      <motion.div
-        className="auth-container"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-      >
+      <div className="auth-layout">
+        <motion.div
+          className="auth-container"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+        >
         <div className="auth-card">
           <div className="auth-header">
             <div style={{ marginBottom: 'var(--space-4)' }}>
@@ -313,6 +315,10 @@ export default function LoginPage() {
           )}
         </div>
       </motion.div>
+      <div className="auth-portrait-panel">
+        <ArmorPortrait />
+      </div>
     </div>
+  </div>
   );
 }

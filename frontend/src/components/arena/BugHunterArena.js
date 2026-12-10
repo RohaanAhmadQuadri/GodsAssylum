@@ -138,9 +138,14 @@ export default function BugHunterArena({ members = [], onReturnToArena }) {
     });
   }, []);
 
+  const scrollToLauncher = (id) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
   const loadData = useCallback(async () => {
     try {
-      const [metaData, statsData, duelsData, blitzData, bossData, achData] = await Promise.all([
+      const results = await Promise.allSettled([
         bugHunterAPI.getMeta(),
         bugHunterAPI.getMyStats(),
         bugHunterAPI.duelList(),
@@ -148,14 +153,33 @@ export default function BugHunterArena({ members = [], onReturnToArena }) {
         bugHunterAPI.bossList(),
         bugHunterAPI.getAchievements(),
       ]);
-      setMeta(metaData);
-      setInQueue(Boolean(metaData?.in_duel_queue));
-      setStats(statsData?.stats || null);
-      setRecentAttempts(statsData?.recent_attempts || []);
-      setDuelMatches(Array.isArray(duelsData) ? duelsData : []);
-      setBlitzSessions(Array.isArray(blitzData) ? blitzData : []);
-      setBossMatches(Array.isArray(bossData) ? bossData : []);
-      setAchievements(achData || null);
+      const [metaRes, statsRes, duelsRes, blitzRes, bossRes, achRes] = results;
+
+      if (metaRes.status === 'fulfilled' && metaRes.value) {
+        setMeta(metaRes.value);
+        setInQueue(Boolean(metaRes.value?.in_duel_queue));
+      }
+      if (statsRes.status === 'fulfilled') {
+        setStats(statsRes.value?.stats || null);
+        setRecentAttempts(statsRes.value?.recent_attempts || []);
+      }
+      if (duelsRes.status === 'fulfilled') {
+        setDuelMatches(Array.isArray(duelsRes.value) ? duelsRes.value : []);
+      }
+      if (blitzRes.status === 'fulfilled') {
+        setBlitzSessions(Array.isArray(blitzRes.value) ? blitzRes.value : []);
+      }
+      if (bossRes.status === 'fulfilled') {
+        setBossMatches(Array.isArray(bossRes.value) ? bossRes.value : []);
+      }
+      if (achRes.status === 'fulfilled') {
+        setAchievements(achRes.value || null);
+      }
+
+      const firstErr = results.find((r) => r.status === 'rejected');
+      if (firstErr) {
+        showError(firstErr.reason?.message || 'Failed to load some Bug Hunter data.');
+      }
     } catch (err) {
       showError(err.message || 'Failed to load Bug Hunter.');
     } finally {
@@ -1082,7 +1106,13 @@ export default function BugHunterArena({ members = [], onReturnToArena }) {
       </div>
 
       <div className="bh-modes-grid">
-        <div className="bh-mode-card active">
+        <div
+          className="bh-mode-card active"
+          role="button"
+          tabIndex={0}
+          onClick={() => scrollToLauncher('bh-launcher-solo')}
+          onKeyDown={(e) => e.key === 'Enter' && scrollToLauncher('bh-launcher-solo')}
+        >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <strong style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <Bug size={17} style={{ color: '#34d399' }} /> Solo Hunt
@@ -1094,7 +1124,13 @@ export default function BugHunterArena({ members = [], onReturnToArena }) {
           </p>
         </div>
 
-        <div className="bh-mode-card active">
+        <div
+          className="bh-mode-card active"
+          role="button"
+          tabIndex={0}
+          onClick={() => scrollToLauncher('bh-launcher-duel')}
+          onKeyDown={(e) => e.key === 'Enter' && scrollToLauncher('bh-launcher-duel')}
+        >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <strong style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <Swords size={17} style={{ color: '#38bdf8' }} /> 1v1 Bug Duel
@@ -1106,7 +1142,13 @@ export default function BugHunterArena({ members = [], onReturnToArena }) {
           </p>
         </div>
 
-        <div className="bh-mode-card active">
+        <div
+          className="bh-mode-card active"
+          role="button"
+          tabIndex={0}
+          onClick={() => scrollToLauncher('bh-launcher-blitz')}
+          onKeyDown={(e) => e.key === 'Enter' && scrollToLauncher('bh-launcher-blitz')}
+        >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <strong style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <Zap size={17} style={{ color: '#fbbf24' }} /> Bug Blitz
@@ -1118,7 +1160,13 @@ export default function BugHunterArena({ members = [], onReturnToArena }) {
           </p>
         </div>
 
-        <div className="bh-mode-card active">
+        <div
+          className="bh-mode-card active"
+          role="button"
+          tabIndex={0}
+          onClick={() => scrollToLauncher('bh-launcher-boss')}
+          onKeyDown={(e) => e.key === 'Enter' && scrollToLauncher('bh-launcher-boss')}
+        >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <strong style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <ShieldAlert size={17} style={{ color: '#f87171' }} /> Boss Hunt
@@ -1133,7 +1181,7 @@ export default function BugHunterArena({ members = [], onReturnToArena }) {
 
       {/* Solo Hunt + 1v1 Bug Duel Launchers */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.25rem' }}>
-        <div className="bh-card">
+        <div className="bh-card" id="bh-launcher-solo">
           <h3 style={{ margin: '0 0 0.35rem', display: 'flex', alignItems: 'center', gap: 8 }}>
             <Flame size={18} style={{ color: '#34d399' }} /> Start Solo Hunt
           </h3>
@@ -1166,7 +1214,7 @@ export default function BugHunterArena({ members = [], onReturnToArena }) {
           </button>
         </div>
 
-        <div className="bh-card">
+        <div className="bh-card" id="bh-launcher-duel">
           <h3 style={{ margin: '0 0 0.35rem', display: 'flex', alignItems: 'center', gap: 8 }}>
             <Swords size={18} style={{ color: '#38bdf8' }} /> 1v1 Bug Duel
           </h3>
@@ -1220,7 +1268,7 @@ export default function BugHunterArena({ members = [], onReturnToArena }) {
         </div>
 
         {/* Bug Blitz Launcher */}
-        <div className="bh-card">
+        <div className="bh-card" id="bh-launcher-blitz">
           <h3 style={{ margin: '0 0 0.35rem', display: 'flex', alignItems: 'center', gap: 8 }}>
             <Zap size={18} style={{ color: '#fbbf24' }} /> Bug Blitz (4:00 Sprint)
           </h3>
@@ -1270,7 +1318,7 @@ export default function BugHunterArena({ members = [], onReturnToArena }) {
         </div>
 
         {/* Boss Hunt Launcher */}
-        <div className="bh-card">
+        <div className="bh-card" id="bh-launcher-boss">
           <h3 style={{ margin: '0 0 0.35rem', display: 'flex', alignItems: 'center', gap: 8 }}>
             <ShieldAlert size={18} style={{ color: '#f87171' }} /> Boss Hunt (Multi-Bug)
           </h3>

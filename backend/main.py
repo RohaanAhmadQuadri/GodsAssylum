@@ -46,6 +46,23 @@ def _ensure_arena_state_column() -> None:
                 conn.execute(text("ALTER TABLE users ADD COLUMN coding_rating INTEGER NOT NULL DEFAULT 1200"))
             if "preferred_language" not in u_cols:
                 conn.execute(text("ALTER TABLE users ADD COLUMN preferred_language VARCHAR(24)"))
+    if "bug_hunter_user_stats" in inspector.get_table_names():
+        bh_cols = {c["name"] for c in inspector.get_columns("bug_hunter_user_stats")}
+        bh_migrations = [
+            ("duel_matches", "INTEGER NOT NULL DEFAULT 0"),
+            ("duel_wins", "INTEGER NOT NULL DEFAULT 0"),
+            ("duel_losses", "INTEGER NOT NULL DEFAULT 0"),
+            ("duel_draws", "INTEGER NOT NULL DEFAULT 0"),
+            ("blitz_best_score", "INTEGER NOT NULL DEFAULT 0"),
+            ("boss_completions", "INTEGER NOT NULL DEFAULT 0"),
+            ("boss_achievements_json", "TEXT NOT NULL DEFAULT '[]'"),
+            ("daily_streak", "INTEGER NOT NULL DEFAULT 0"),
+            ("last_daily_date", "VARCHAR(16)"),
+        ]
+        with engine.begin() as conn:
+            for col_name, col_def in bh_migrations:
+                if col_name not in bh_cols:
+                    conn.execute(text(f"ALTER TABLE bug_hunter_user_stats ADD COLUMN {col_name} {col_def}"))
 
 
 _ensure_arena_state_column()

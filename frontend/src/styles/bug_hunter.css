@@ -26,6 +26,13 @@
 .bh-mode-card.active {
   border-color: rgba(16, 185, 129, 0.45);
   box-shadow: 0 0 24px rgba(16, 185, 129, 0.12);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.bh-mode-card.active:hover {
+  transform: translateY(-2px);
+  border-color: rgba(16, 185, 129, 0.75);
 }
 
 .bh-mode-card.locked {
